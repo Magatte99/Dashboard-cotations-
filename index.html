@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LogiQuote MM - Gestion des Cotations Logistiques</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- html2pdf.js pour l'exportation directe en PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- FontAwesome pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
+        .sap-header { background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 100%); }
+        .badge-attente { background-color: #fef3c7; color: #b45309; border: 1px solid #f59e0b; }
+        .badge-offre { background-color: #e0f2fe; color: #0369a1; border: 1px solid #0ea5e9; }
+        .badge-valide { background-color: #dcfce7; color: #15803d; border: 1px solid #22c55e; }
+        .badge-rejete { background-color: #fee2e2; color: #b91c1c; border: 1px solid #ef4444; }
+        .badge-info { background-color: #f3e8ff; color: #7e22ce; border: 1px solid #a855f7; }
+        .badge-modifie { background-color: #ffedd5; color: #c2410c; border: 1px solid #f97316; }
+        /* Style spécifique pour l'impression PDF */
+        #pdf-template { background: white; color: #1e293b; }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- Barre de Navigation Supérieure (Style ERP / SAP Fiori) -->
+    <header class="sap-header text-white shadow-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-blue-500 p-2 rounded-lg">
+                    <i class="fa-solid fa-boxes-stacked text-white text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg tracking-tight">LogiQuote <span class="text-blue-300 font-normal">MM</span></h1>
+                    <p class="text-xs text-slate-300">Gestion des Demandes de Cotations & Devis Logistiques</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-3">
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="px-3 py-2 rounded-md text-sm font-medium bg-blue-800 text-white transition">
+                    <i class="fa-solid fa-table-list mr-1.5"></i> Tableau de Bord (ME4M)
+                </button>
+                <button onclick="switchTab('create')" id="nav-create" class="px-3 py-2 rounded-md text-sm font-medium text-slate-200 hover:bg-blue-800/60 transition">
+                    <i class="fa-solid fa-plus-circle mr-1.5"></i> Nouvelle Demande (ME41)
+                </button>
+                <button onclick="exportBackup()" title="Sauvegarder les données en JSON" class="p-2 text-slate-300 hover:text-white transition">
+                    <i class="fa-solid fa-download"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenu Principal -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- KPI / Statistiques Rapides -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-slate-500 uppercase">Total Demandes</p>
+                    <p class="text-2xl font-bold text-slate-800" id="stat-total">0</p>
+                </div>
+                <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600">
+                    <i class="fa-solid fa-folder-open"></i>
+                </div>
+            </div>
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-amber-600 uppercase">En Attente / Modifiées</p>
+                    <p class="text-2xl font-bold text-amber-700" id="stat-attente">0</p>
+                </div>
+                <div class="w-10 h-10 rounded-full bg-amber-50 flex items-center justify-center text-amber-600">
+                    <i class="fa-solid fa-clock"></i>
+                </div>
+            </div>
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-sky-600 uppercase">Offres Soumises</p>
+                    <p class="text-2xl font-bold text-sky-700" id="stat-offres">0</p>
+                </div>
+                <div class="w-10 h-10 rounded-full bg-sky-50 flex items-center justify-center text-sky-600">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                </div>
+            </div>
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-emerald-600 uppercase">Validées / En Cours</p>
+                    <p class="text-2xl font-bold text-emerald-700" id="stat-valide">0</p>
+                </div>
+                <div class="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600">
+                    <i class="fa-solid fa-check-circle"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- VUE 1 : TABLEAU DE BORD (Liste des Demandes de Cotations) -->
+        <section id="view-dashboard" class="space-y-4">
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div class="relative w-full sm:w-96">
+                    <i class="fa-solid fa-search absolute left-3 top-3 text-slate-400"></i>
+                    <input type="text" id="searchInput" onkeyup="renderTable()" placeholder="Rechercher par N° RFQ, Client, Demandeur, Trajet..." class="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                </div>
+                <div class="flex items-center space-x-2 w-full sm:w-auto">
+                    <select id="filterStatut" onchange="renderTable()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="ALL">Tous les statuts</option>
+                        <option value="EN ATTENTE COTATION">En attente cotation</option>
+                        <option value="DEMANDE MODIFIÉE">Demande modifiée (À recoter)</option>
+                        <option value="OFFRE SOUMISE">Offre soumise (Devis prêt)</option>
+                        <option value="INFOS COMPLÉMENTAIRES">Infos complémentaires</option>
+                        <option value="VALIDÉ">Validé / En suivi</option>
+                        <option value="REJETÉ">Rejeté</option>
+                    </select>
+                    <button onclick="switchTab('create')" class="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm whitespace-nowrap">
+                        + Créer une demande
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tableau façon SAP / Excel amélioré -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-slate-200 text-sm">
+                        <thead class="bg-slate-50 text-slate-600 font-semibold uppercase text-xs">
+                            <tr>
+                                <th class="px-4 py-3 text-left">N° RFQ / Date</th>
+                                <th class="px-4 py-3 text-left">Statut</th>
+                                <th class="px-4 py-3 text-left">Demandeur (B2B)</th>
+                                <th class="px-4 py-3 text-left">Client Final</th>
+                                <th class="px-4 py-3 text-left">Nature / Incoterm</th>
+                                <th class="px-4 py-3 text-left">Origine ➔ Destination</th>
+                                <th class="px-4 py-3 text-left">Marchandise & Poids</th>
+                                <th class="px-4 py-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rfq-table-body" class="divide-y divide-slate-200 bg-white">
+                            <!-- Rempli dynamiquement par JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- VUE 2 : FORMULAIRE DE CRÉATION / MODIFICATION DE DEMANDE (ME41 / ME42) -->
+        <section id="view-create" class="hidden">
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex justify-between items-center">
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <h2 class="text-lg font-bold text-slate-800" id="form-title">Nouvelle Demande de Cotation Logistique (ME41)</h2>
+                            <span id="form-mode-badge" class="hidden bg-orange-100 text-orange-800 border border-orange-300 text-xs font-bold px-2.5 py-0.5 rounded">MODE MODIFICATION (ME42)</span>
+                        </div>
+                        <p class="text-xs text-slate-500" id="form-subtitle">Renseignez les informations précises pour l'équipe logistique</p>
+                    </div>
+                    <button type="button" onclick="cancelForm()" class="text-slate-500 hover:text-slate-800 text-sm font-medium">
+                        <i class="fa-solid fa-arrow-left mr-1"></i> Annuler / Retour
+                    </button>
+                </div>
+
+                <form id="rfq-form" onsubmit="saveRFQForm(event)" class="p-6 space-y-6">
+                    <input type="hidden" id="edit_rfq_id" value="">
+
+                    <!-- Alerte en mode modification -->
+                    <div id="edit-warning-box" class="hidden bg-orange-50 border border-orange-200 rounded-lg p-4 text-xs text-orange-900 space-y-2">
+                        <p class="font-bold flex items-center text-sm">
+                            <i class="fa-solid fa-pen-to-square mr-2 text-orange-600"></i>
+                            Vous modifiez une demande existante (<span id="edit-rfq-label" class="mx-1 underline"></span>)
+                        </p>
+                        <p>Toute modification des paramètres (poids, dimensions, Incoterm, adresses, services...) mettra automatiquement à jour le statut en <strong>« DEMANDE MODIFIÉE »</strong> pour alerter le logisticien qu'une révision de l'offre est nécessaire.</p>
+                        <div>
+                            <label class="block font-bold text-orange-950 mb-1">Motif de l'évolution / Modification apportée *</label>
+                            <input type="text" id="f_edit_reason" placeholder="Ex: Changement d'Incoterm en DDP, ajout de 2 palettes, modification adresse de livraison..." class="w-full border border-orange-300 rounded-lg px-3 py-2 text-sm bg-white">
+                        </div>
+                    </div>
+
+                    <!-- Bloc 1 : Acteurs & Nature -->
+                    <div>
+                        <h3 class="text-sm font-bold text-blue-800 uppercase tracking-wider mb-3 border-b pb-1">1. Identification & Nature de la demande</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Demandeur (Équipe B2B) *</label>
+                                <input type="text" id="f_demandeur" required placeholder="Ex: Sidy, Max, Racine..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Nom du Client Final *</label>
+                                <input type="text" id="f_client" required placeholder="Ex: Global Industry Senegal" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Nature de la demande *</label>
+                                <select id="f_nature" onchange="toggleIncoterm()" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+                                    <option value="Fret + Dédouanement">Fret + Dédouanement</option>
+                                    <option value="Fret uniquement">Demande de Fret uniquement</option>
+                                    <option value="Dédouanement uniquement">Dédouanement uniquement</option>
+                                </select>
+                            </div>
+                            <div id="incoterm_wrapper">
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Incoterm *</label>
+                                <select id="f_incoterm" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+                                    <option value="EXW">EXW (Ex Works)</option>
+                                    <option value="FCA">FCA (Free Carrier)</option>
+                                    <option value="FOB">FOB (Free On Board)</option>
+                                    <option value="CFR">CFR (Cost and Freight)</option>
+                                    <option value="CIF">CIF (Cost, Insurance & Freight)</option>
+                                    <option value="DAP">DAP (Delivered At Place)</option>
+                                    <option value="DDP">DDP (Delivered Duty Paid)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Services à inclure -->
+                        <div class="mt-4">
+                            <label class="block text-xs font-semibold text-slate-700 mb-2">Services inclus dans la demande (cochez les prestations souhaitées) :</label>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200">
+                                <label class="flex items-center space-x-2 text-sm cursor-pointer">
+                                    <input type="checkbox" name="services" value="Enlèvement / Ramassage" class="rounded text-blue-600">
+                                    <span>Enlèvement / Ramassage</span>
+                                </label>
+                                <label class="flex items-center space-x-2 text-sm cursor-pointer">
+                                    <input type="checkbox" name="services" value="Fret International" checked class="rounded text-blue-600">
+                                    <span>Fret International</span>
+                                </label>
+                                <label class="flex items-center space-x-2 text-sm cursor-pointer">
+                                    <input type="checkbox" name="services" value="Douane Export (Départ)" class="rounded text-blue-600">
+                                    <span>Douane Export (Départ)</span>
+                                </label>
+                                <label class="flex items-center space-x-2 text-sm cursor-pointer">
+                                    <input type="checkbox" id="chk_douane_arrivee" onchange="checkFactureObligatoire()" name="services" value="Douane Import (Arrivée)" class="rounded text-blue-600">
+                                    <span class="font-medium text-blue-900">Douane Import (Arrivée)</span>
+                                </label>
+                                <label class="flex items-center space-x-2 text-sm cursor-pointer">
+                                    <input type="checkbox" name="services" value="Assurance Transport" class="rounded text-blue-600">
+                                    <span>Assurance Transport</span>
+                                </label>
+                                <label class="flex items-center space-x-2 text-sm cursor-pointer">
+                                    <input type="checkbox" name="services" value="Livraison Finale" class="rounded text-blue-600">
+                                    <span>Livraison Finale</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bloc 2 : Origine & Destination -->
+                    <div>
+                        <h3 class="text-sm font-bold text-blue-800 uppercase tracking-wider mb-3 border-b pb-1">2. Origine, Destination & Mode de transport</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-3">
+                                <p class="text-xs font-bold text-slate-700 uppercase"><i class="fa-solid fa-location-dot text-blue-600 mr-1"></i> Origine / Enlèvement</p>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-600 mb-1">Ville / Port / Aéroport de départ *</label>
+                                    <input type="text" id="f_ville_depart" required placeholder="Ex: Paris CDG, Port du Havre, Xiamen..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-600 mb-1">Adresse précise d'enlèvement (Rue, CP, Contact) *</label>
+                                    <textarea id="f_adresse_origine" rows="2" required placeholder="Adresse complète, horaires d'ouverture, contact..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"></textarea>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-3">
+                                <p class="text-xs font-bold text-slate-700 uppercase"><i class="fa-solid fa-flag-checkered text-emerald-600 mr-1"></i> Destination / Livraison</p>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-600 mb-1">Ville / Port / Aéroport d'arrivée *</label>
+                                    <input type="text" id="f_ville_arrivee" required placeholder="Ex: Dakar Port, AIBD Diass, Argenteuil..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-600 mb-1">Adresse précise de destination *</label>
+                                    <textarea id="f_adresse_destination" rows="2" required placeholder="Adresse complète de livraison finale..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Mode de Transport *</label>
+                                <select id="f_mode" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+                                    <option value="AVION">Aérien (Avion)</option>
+                                    <option value="BATEAU">Maritime (Bateau)</option>
+                                    <option value="ROUTE">Routier / Express</option>
+                                    <option value="DOUANE SEULE">Sans fret (Dédouanement direct)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Type d'expédition (Groupage / Complet)</label>
+                                <select id="f_groupage" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+                                    <option value="GROUPAGE">Groupage (LCL / Consolidé)</option>
+                                    <option value="HORS GROUPAGE">Hors Groupage (FCL / Complet / Direct)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bloc 3 : Marchandise & Colisage -->
+                    <div>
+                        <h3 class="text-sm font-bold text-blue-800 uppercase tracking-wider mb-3 border-b pb-1">3. Marchandise & Colisage</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Désignation de la marchandise *</label>
+                                <input type="text" id="f_marchandise" required placeholder="Ex: Pièces détachées mécaniques, Matériel informatique..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Valeur Marchandise *</label>
+                                <div class="flex">
+                                    <input type="number" step="0.01" id="f_valeur" required placeholder="0.00" class="w-full border border-slate-300 rounded-l-lg px-3 py-2 text-sm">
+                                    <select id="f_devise" class="border border-l-0 border-slate-300 rounded-r-lg px-2 py-2 text-sm bg-slate-50">
+                                        <option value="EUR">EUR (€)</option>
+                                        <option value="USD">USD ($)</option>
+                                        <option value="XOF">FCFA</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Type d'emballage</label>
+                                <select id="f_emballage" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+                                    <option value="CARTON">Carton(s)</option>
+                                    <option value="PALETTE">Palette(s)</option>
+                                    <option value="CONTAINER 20'">Container 20'</option>
+                                    <option value="CONTAINER 40'">Container 40'</option>
+                                    <option value="CAISSE BOIS">Caisse Bois</option>
+                                    <option value="AUTRE">Autre</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mt-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre de colis</label>
+                                <input type="number" id="f_nb_colis" value="1" min="1" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Longueur (cm)</label>
+                                <input type="number" id="f_longueur" placeholder="cm" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Largeur (cm)</label>
+                                <input type="number" id="f_largeur" placeholder="cm" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Hauteur (cm)</label>
+                                <input type="number" id="f_hauteur" placeholder="cm" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Poids Total (kg) *</label>
+                                <input type="number" step="0.1" id="f_poids" required placeholder="Ex: 150" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bloc 4 : Documents Joints (Logique métier Facture / Packing List) -->
+                    <div>
+                        <h3 class="text-sm font-bold text-blue-800 uppercase tracking-wider mb-3 border-b pb-1">4. Documents Joints</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="border border-dashed border-slate-300 rounded-lg p-4 bg-slate-50">
+                                <label class="block text-xs font-bold text-slate-700 mb-1">
+                                    Facture Commerciale <span id="badge_facture_req" class="hidden text-red-600 font-bold">(OBLIGATOIRE - Douane Arrivée)</span>
+                                </label>
+                                <input type="file" id="f_facture" accept=".pdf,.jpg,.png,.xlsx,.docx" class="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                                <p class="text-[11px] text-slate-500 mt-1" id="facture_help">Joindre la facture fournisseur/commerciale (PDF, Excel ou Image).</p>
+                                <p class="text-[11px] text-blue-700 font-semibold mt-1 hidden" id="current_facture_label"></p>
+                            </div>
+                            <div class="border border-dashed border-slate-300 rounded-lg p-4 bg-slate-50">
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Packing List (Liste de colisage)</label>
+                                <input type="file" id="f_packing" accept=".pdf,.jpg,.png,.xlsx,.docx" class="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                                <p class="text-[11px] text-slate-500 mt-1">Détail des poids et dimensions par colis.</p>
+                                <p class="text-[11px] text-blue-700 font-semibold mt-1 hidden" id="current_packing_label"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end space-x-3 pt-4 border-t border-slate-200">
+                        <button type="button" onclick="cancelForm()" class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Annuler</button>
+                        <button type="submit" id="btn-submit-rfq" class="px-6 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-sm font-semibold shadow-sm">
+                            <i class="fa-solid fa-paper-plane mr-1.5"></i> Enregistrer la Demande de Cotation
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- VUE 3 : DÉTAIL DOSSIER, SAISIE OFFRE LOGISTIQUE (ME47) & EXPORT PDF -->
+        <section id="view-detail" class="hidden space-y-6">
+            <div class="flex flex-wrap justify-between items-center gap-3">
+                <button onclick="switchTab('dashboard')" class="text-slate-600 hover:text-slate-900 text-sm font-medium flex items-center">
+                    <i class="fa-solid fa-arrow-left mr-2"></i> Retour à la liste des cotations
+                </button>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="editCurrentRFQ()" class="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm flex items-center transition">
+                        <i class="fa-solid fa-pen-to-square mr-2"></i> Modifier la Demande (ME42)
+                    </button>
+                    <button onclick="downloadPDF()" id="btn-export-pdf" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm flex items-center transition">
+                        <i class="fa-solid fa-file-pdf mr-2"></i> Télécharger la Cotation en PDF
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Colonne Gauche : Récapitulatif de la Demande (Style Fiche SAP) -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                        <div class="flex justify-between items-start border-b border-slate-200 pb-4 mb-4">
+                            <div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-xs font-bold text-blue-600 uppercase tracking-wider">Dossier de Cotation</span>
+                                    <span id="det-version-badge" class="bg-slate-100 text-slate-700 text-[11px] font-bold px-2 py-0.5 rounded">Version 1</span>
+                                </div>
+                                <h2 class="text-2xl font-bold text-slate-800" id="det-id">RFQ-2026-001</h2>
+                                <p class="text-xs text-slate-500" id="det-date">Créé le 01/12/2026</p>
+                            </div>
+                            <span id="det-statut-badge" class="px-3 py-1 rounded-full text-xs font-bold">EN ATTENTE</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 text-sm mb-6">
+                            <div>
+                                <p class="text-xs text-slate-500">Demandeur (B2B)</p>
+                                <p class="font-semibold" id="det-demandeur">-</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-500">Client Final</p>
+                                <p class="font-semibold" id="det-client">-</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-500">Nature & Incoterm</p>
+                                <p class="font-semibold text-blue-800" id="det-nature">-</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-500">Mode / Groupage</p>
+                                <p class="font-semibold" id="det-mode">-</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-500">Marchandise</p>
+                                <p class="font-semibold" id="det-marchandise">-</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-500">Valeur Déclarée</p>
+                                <p class="font-semibold" id="det-valeur">-</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-lg border border-slate-200 text-sm mb-4">
+                            <div>
+                                <p class="text-xs font-bold text-slate-500 uppercase mb-1">Origine (<span id="det-ville-dep"></span>)</p>
+                                <p class="text-slate-700 whitespace-pre-line text-xs" id="det-adr-dep">-</p>
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold text-slate-500 uppercase mb-1">Destination (<span id="det-ville-arr"></span>)</p>
+                                <p class="text-slate-700 whitespace-pre-line text-xs" id="det-adr-arr">-</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2 items-center text-xs mb-4">
+                            <span class="font-semibold text-slate-600">Services inclus :</span>
+                            <div id="det-services-list" class="flex flex-wrap gap-1.5"></div>
+                        </div>
+
+                        <div class="border-t border-slate-200 pt-3 flex flex-wrap justify-between items-center text-xs text-slate-600">
+                            <div>
+                                <strong>Colisage :</strong> <span id="det-colisage">-</span>
+                            </div>
+                            <div class="flex space-x-4">
+                                <span><i class="fa-solid fa-file-invoice text-blue-600 mr-1"></i> Facture : <strong id="det-doc-facture">Non jointe</strong></span>
+                                <span><i class="fa-solid fa-list-check text-blue-600 mr-1"></i> Packing List : <strong id="det-doc-packing">Non jointe</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Module Logisticien : Saisie de l'offre / Cotation (Transaction SAP ME47) -->
+                    <div class="bg-white rounded-xl shadow-sm border border-blue-200 p-6">
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+                            <h3 class="text-base font-bold text-slate-800 flex items-center">
+                                <i class="fa-solid fa-calculator text-blue-600 mr-2"></i>
+                                Espace Logisticien : Élaboration / Révision de l'Offre (ME47)
+                            </h3>
+                            <span class="text-xs bg-blue-50 text-blue-700 px-2.5 py-1 rounded font-medium">Transformation des retours en cotation</span>
+                        </div>
+
+                        <form onsubmit="saveLogisticQuote(event)" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Agent Logisticien en charge *</label>
+                                    <input type="text" id="q_agent" required placeholder="Votre nom" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Délai de transit estimé (Transit Time) *</label>
+                                    <input type="text" id="q_transit" required placeholder="Ex: 4 à 6 jours ouvrés" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Validité de l'offre *</label>
+                                    <input type="date" id="q_validite" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                                </div>
+                            </div>
+
+                            <!-- Lignes de tarification détaillées -->
+                            <div>
+                                <div class="flex justify-between items-center mb-2">
+                                    <label class="text-xs font-bold text-slate-700 uppercase">Détail des postes de coûts (Lignes de cotation)</label>
+                                    <button type="button" onclick="addCostLine()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 px-2.5 py-1 rounded font-medium">
+                                        + Ajouter une ligne de frais
+                                    </button>
+                                </div>
+                                <div id="cost-lines-container" class="space-y-2">
+                                    <!-- Lignes dynamiques -->
+                                </div>
+                                <div class="mt-3 flex justify-end items-center space-x-3 bg-slate-50 p-3 rounded-lg border border-slate-200">
+                                    <span class="text-sm font-semibold text-slate-600">Devise de facturation :</span>
+                                    <select id="q_devise" onchange="calculateQuoteTotal()" class="border border-slate-300 rounded px-2 py-1 text-sm bg-white font-semibold">
+                                        <option value="EUR">EUR (€)</option>
+                                        <option value="USD">USD ($)</option>
+                                        <option value="XOF">FCFA (XOF)</option>
+                                    </select>
+                                    <span class="text-sm font-bold text-slate-800">TOTAL COTATION :</span>
+                                    <span id="q_total_display" class="text-xl font-extrabold text-blue-700">0.00 EUR</span>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Conditions particulières / Remarques pour le client interne</label>
+                                <textarea id="q_remarques" rows="2" placeholder="Ex: Tarif basé sur les dimensions fournies. Hors droits et taxes douanières à l'arrivée..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea>
+                            </div>
+
+                            <div class="flex justify-end">
+                                <button type="submit" class="bg-blue-700 hover:bg-blue-800 text-white px-5 py-2.5 rounded-lg text-sm font-semibold shadow-sm">
+                                    <i class="fa-solid fa-check-double mr-1.5"></i> Soumettre / Mettre à jour l'Offre au Demandeur
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Colonne Droite : Workflow Demandeur (Validation/Rejet/Modification) & Suivi d'Exécution -->
+                <div class="space-y-6">
+                    <!-- Actions du Demandeur B2B -->
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+                        <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-3 border-b pb-2">
+                            Actions Demandeur (Équipe B2B)
+                        </h3>
+                        <p class="text-xs text-slate-500 mb-4">Si le besoin évolue ou pour répondre à l'offre logistique :</p>
+                        
+                        <div class="space-y-2.5">
+                            <button onclick="editCurrentRFQ()" class="w-full bg-orange-500 hover:bg-orange-600 text-white py-2 px-4 rounded-lg text-sm font-semibold transition flex items-center justify-center shadow-sm">
+                                <i class="fa-solid fa-pen-to-square mr-2"></i> Modifier la demande (Évolution besoin)
+                            </button>
+                            <button onclick="updateStatus('VALIDÉ', 'Offre validée par le demandeur B2B. Lancement des opérations.')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 px-4 rounded-lg text-sm font-semibold transition flex items-center justify-center">
+                                <i class="fa-solid fa-thumbs-up mr-2"></i> Valider la Cotation
+                            </button>
+                            <button onclick="askMoreInfo()" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-lg text-sm font-semibold transition flex items-center justify-center">
+                                <i class="fa-solid fa-comment-dots mr-2"></i> Demander des infos / Révision tarif
+                            </button>
+                            <button onclick="updateStatus('REJETÉ', 'Offre rejetée par le demandeur.')" class="w-full bg-white hover:bg-red-50 text-red-600 border border-red-300 py-2 px-4 rounded-lg text-sm font-semibold transition flex items-center justify-center">
+                                <i class="fa-solid fa-thumbs-down mr-2"></i> Rejeter l'Offre
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Suivi d'évolution (Tracking post-validation) -->
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+                        <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-3 border-b pb-2">
+                            Suivi d'Exécution & Historique
+                        </h3>
+                        
+                        <!-- Ajout d'une étape de suivi -->
+                        <div class="mb-4 bg-slate-50 p-3 rounded-lg border border-slate-200">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Ajouter une mise à jour d'étape :</label>
+                            <select id="track_preset" class="w-full border border-slate-300 rounded px-2 py-1.5 text-xs mb-2 bg-white">
+                                <option value="Enlèvement programmé chez le fournisseur">Enlèvement programmé</option>
+                                <option value="Marchandise récupérée / En entrepôt départ">Marchandise récupérée</option>
+                                <option value="Formalités douanières export effectuées">Douane export effectuée</option>
+                                <option value="Expédié / En transit international">En transit international</option>
+                                <option value="Arrivé à destination / En cours de dédouanement">Arrivé / En cours de dédouanement</option>
+                                <option value="Dédouané et livré au client final">Livré au client final (Dossier clos)</option>
+                            </select>
+                            <div class="flex space-x-1">
+                                <input type="text" id="track_note" placeholder="Précision (ex: N° LTA / BL)..." class="w-full border border-slate-300 rounded px-2 py-1 text-xs">
+                                <button onclick="addTrackingStep()" class="bg-slate-800 text-white px-3 py-1 rounded text-xs font-semibold hover:bg-slate-700">Publier</button>
+                            </div>
+                        </div>
+
+                        <!-- Timeline -->
+                        <div id="tracking-timeline" class="space-y-3 max-h-80 overflow-y-auto pr-1">
+                            <!-- Rempli dynamiquement -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- GABARIT CACHÉ POUR LA GÉNÉRATION DU PDF CLIENT INTERNE -->
+    <div class="hidden">
+        <div id="pdf-template" class="p-8 max-w-4xl mx-auto text-slate-800">
+            <!-- En-tête document -->
+            <div class="flex justify-between items-start border-b-2 border-blue-900 pb-6 mb-6">
+                <div>
+                    <h1 class="text-2xl font-extrabold text-blue-900 uppercase tracking-wide">Offre de Cotation Logistique</h1>
+                    <p class="text-sm text-slate-500 mt-1">Document interne à destination de l'équipe B2B</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-lg font-bold text-slate-800"><span id="pdf-id">RFQ-2026-001</span> <span id="pdf-version" class="text-xs font-normal text-slate-500">(V1)</span></p>
+                    <p class="text-xs text-slate-500" id="pdf-date">Date : 01/12/2026</p>
+                    <p class="text-xs font-semibold text-blue-700 mt-1" id="pdf-validite">Valable jusqu'au : -</p>
+                </div>
+            </div>
+
+            <!-- Bloc Informations Client & Demandeur -->
+            <div class="grid grid-cols-2 gap-6 mb-6 bg-slate-50 p-4 rounded border border-slate-200 text-xs">
+                <div>
+                    <p class="font-bold text-slate-500 uppercase mb-1">Demandeur Interne (B2B)</p>
+                    <p class="text-sm font-bold text-slate-800" id="pdf-demandeur">-</p>
+                    <p class="mt-2 font-bold text-slate-500 uppercase mb-1">Client Final</p>
+                    <p class="text-sm font-bold text-blue-900" id="pdf-client">-</p>
+                </div>
+                <div>
+                    <p class="font-bold text-slate-500 uppercase mb-1">Prestation & Incoterm</p>
+                    <p class="text-sm font-bold text-slate-800" id="pdf-nature">-</p>
+                    <p class="mt-2 font-bold text-slate-500 uppercase mb-1">Mode de Transport</p>
+                    <p class="text-sm font-semibold text-slate-700" id="pdf-mode">-</p>
+                </div>
+            </div>
+
+            <!-- Itinéraire & Marchandise -->
+            <div class="grid grid-cols-2 gap-6 mb-6 text-xs">
+                <div class="border border-slate-200 p-3 rounded">
+                    <p class="font-bold text-blue-900 uppercase border-b pb-1 mb-2">Origine / Enlèvement</p>
+                    <p class="font-bold" id="pdf-ville-dep">-</p>
+                    <p class="text-slate-600 mt-1 whitespace-pre-line" id="pdf-adr-dep">-</p>
+                </div>
+                <div class="border border-slate-200 p-3 rounded">
+                    <p class="font-bold text-blue-900 uppercase border-b pb-1 mb-2">Destination / Livraison</p>
+                    <p class="font-bold" id="pdf-ville-arr">-</p>
+                    <p class="text-slate-600 mt-1 whitespace-pre-line" id="pdf-adr-arr">-</p>
+                </div>
+            </div>
+
+            <div class="mb-6 text-xs border border-slate-200 p-3 rounded">
+                <p class="font-bold text-blue-900 uppercase border-b pb-1 mb-2">Détails de la Marchandise & Services Inclus</p>
+                <div class="grid grid-cols-3 gap-2">
+                    <div><strong>Marchandise :</strong> <span id="pdf-marchandise">-</span></div>
+                    <div><strong>Colisage / Poids :</strong> <span id="pdf-colisage">-</span></div>
+                    <div><strong>Valeur :</strong> <span id="pdf-valeur">-</span></div>
+                </div>
+                <div class="mt-2">
+                    <strong>Services inclus :</strong> <span id="pdf-services">-</span>
+                </div>
+            </div>
+
+            <!-- Tableau Financier -->
+            <div class="mb-6">
+                <h3 class="text-sm font-bold text-blue-900 uppercase mb-2">Détail de la Cotation Financière</h3>
+                <table class="w-full border-collapse border border-slate-300 text-xs">
+                    <thead>
+                        <tr class="bg-blue-900 text-white">
+                            <th class="border border-slate-300 px-3 py-2 text-left">Poste / Description de la prestation</th>
+                            <th class="border border-slate-300 px-3 py-2 text-right w-36">Montant</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pdf-cost-lines">
+                        <!-- Lignes injectées -->
+                    </tbody>
+                    <tfoot>
+                        <tr class="bg-slate-100 font-bold text-sm">
+                            <td class="border border-slate-300 px-3 py-2 text-right">TOTAL COTATION</td>
+                            <td class="border border-slate-300 px-3 py-2 text-right text-blue-900" id="pdf-total">0.00 EUR</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <!-- Délai et Remarques -->
+            <div class="bg-amber-50 border border-amber-200 p-4 rounded text-xs space-y-2">
+                <p><strong>Délai de transit estimé (Transit Time) :</strong> <span id="pdf-transit">-</span></p>
+                <p><strong>Remarques & Conditions :</strong> <span id="pdf-remarques">-</span></p>
+                <p><strong>Dossier traité par (Service Logistique) :</strong> <span id="pdf-agent">-</span></p>
+            </div>
+
+            <!-- Zone Signature / Accord -->
+            <div class="mt-8 pt-4 border-t border-slate-300 flex justify-between text-xs text-slate-500">
+                <div>Généré via LogiQuote MM</div>
+                <div>Bon pour accord (Équipe B2B) : ______________________</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DONNÉES INITIALES ---
+        const initialData = [
+            {
+                id: "RFQ-2026-001",
+                version: 1,
+                date: "2026-12-01",
+                statut: "EN ATTENTE COTATION",
+                demandeur: "SIDY",
+                client: "GLOBAL INDUSTRY SENEGAL",
+                nature: "Fret + Dédouanement",
+                incoterm: "EXW",
+                services: ["Enlèvement / Ramassage", "Fret International", "Douane Import (Arrivée)", "Livraison Finale"],
+                villeDepart: "38200 Villette de Vienne (France)",
+                adresseOrigine: "LRI SODIME - ZA Le Bouray - 48 chemin du Bouray, 38200 Villette de Vienne",
+                villeArrivee: "Dakar (Sénégal)",
+                adresseDestination: "1 RUE GUY MOQUET, Dakar",
+                mode: "AVION",
+                groupage: "GROUPAGE",
+                marchandise: "Pièces mécaniques",
+                valeur: "1450",
+                devise: "EUR",
+                emballage: "CARTON",
+                nbColis: 1,
+                longueur: "80",
+                largeur: "60",
+                hauteur: "55",
+                dimensions: "80x60x55 cm",
+                poids: "37.5",
+                docFacture: "Facture_LRI_001.pdf",
+                docPacking: "PL_LRI_001.pdf",
+                quote: null,
+                history: [
+                    { date: "01/12/2026 09:15", author: "SIDY (B2B)", text: "Création de la demande de cotation (Version 1)." }
+                ]
+            },
+            {
+                id: "RFQ-2026-002",
+                version: 1,
+                date: "2026-11-30",
+                statut: "OFFRE SOUMISE",
+                demandeur: "MAX",
+                client: "BOUCHARD MANUTENTION",
+                nature: "Fret uniquement",
+                incoterm: "FCA",
+                services: ["Fret International", "Assurance Transport"],
+                villeDepart: "77720 MORMANT",
+                adresseOrigine: "D619 77720 MORMANT - ETS BOUCHARD MANUTENTION",
+                villeArrivee: "ARGENTEUIL (95100)",
+                adresseDestination: "1 RUE GUY MOQUET 95100 ARGENTEUIL",
+                mode: "AVION",
+                groupage: "GROUPAGE",
+                marchandise: "FILTRE / DURIT / RETROVISEUR",
+                valeur: "383.83",
+                devise: "EUR",
+                emballage: "CARTON",
+                nbColis: 1,
+                longueur: "60",
+                largeur: "41",
+                hauteur: "17",
+                dimensions: "60x41x17 cm",
+                poids: "4.8",
+                docFacture: "Facture_Bouchard.pdf",
+                docPacking: "Non jointe",
+                quote: {
+                    agent: "Oumar (Logistique)",
+                    transit: "3 à 4 jours ouvrés",
+                    validite: "2026-12-15",
+                    devise: "EUR",
+                    remarques: "Tarif groupage aérien incluant frais de dossier LTA.",
+                    lines: [
+                        { desc: "Fret aérien principal", amount: 185.00 },
+                        { desc: "Frais de dossier & LTA", amount: 45.00 },
+                        { desc: "Assurance Ad Valorem", amount: 25.00 }
+                    ],
+                    total: 255.00
+                },
+                history: [
+                    { date: "01/12/2026 10:30", author: "Oumar (Logistique)", text: "Offre chiffrée soumise (255.00 EUR)." },
+                    { date: "30/11/2026 14:00", author: "MAX (B2B)", text: "Demande soumise au service logistique (Version 1)." }
+                ]
+            }
+        ];
+
+        // Chargement depuis LocalStorage ou initialisation
+        let rfqList = JSON.parse(localStorage.getItem('logiquote_data')) || initialData;
+        let currentRFQId = null;
+
+        function saveData() {
+            localStorage.setItem('logiquote_data', JSON.stringify(rfqList));
+            updateStats();
+        }
+
+        // --- NAVIGATION ---
+        function switchTab(tabName) {
+            document.getElementById('view-dashboard').classList.add('hidden');
+            document.getElementById('view-create').classList.add('hidden');
+            document.getElementById('view-detail').classList.add('hidden');
+            
+            document.getElementById('nav-dashboard').classList.remove('bg-blue-800', 'text-white');
+            document.getElementById('nav-create').classList.remove('bg-blue-800', 'text-white');
+
+            if (tabName === 'create' && document.getElementById('edit_rfq_id').value === '') {
+                resetCreateForm();
+            }
+
+            document.getElementById('view-' + tabName).classList.remove('hidden');
+            if(tabName === 'dashboard' || tabName === 'create') {
+                document.getElementById('nav-' + tabName).classList.add('bg-blue-800', 'text-white');
+            }
+            if(tabName === 'dashboard') renderTable();
+        }
+
+        function resetCreateForm() {
+            document.getElementById('rfq-form').reset();
+            document.getElementById('edit_rfq_id').value = '';
+            document.getElementById('form-title').innerText = "Nouvelle Demande de Cotation Logistique (ME41)";
+            document.getElementById('form-subtitle').innerText = "Renseignez les informations précises pour l'équipe logistique";
+            document.getElementById('form-mode-badge').classList.add('hidden');
+            document.getElementById('edit-warning-box').classList.add('hidden');
+            document.getElementById('f_edit_reason').required = false;
+            document.getElementById('current_facture_label').classList.add('hidden');
+            document.getElementById('current_packing_label').classList.add('hidden');
+            document.getElementById('btn-submit-rfq').innerHTML = '<i class="fa-solid fa-paper-plane mr-1.5"></i> Enregistrer la Demande de Cotation';
+            toggleIncoterm();
+            checkFactureObligatoire();
+        }
+
+        function cancelForm() {
+            const editId = document.getElementById('edit_rfq_id').value;
+            resetCreateForm();
+            if (editId) {
+                openDetail(editId);
+            } else {
+                switchTab('dashboard');
+            }
+        }
+
+        // --- LOGIQUE FORMULAIRE CRÉATION & MODIFICATION (ME41 / ME42) ---
+        function toggleIncoterm() {
+            const nature = document.getElementById('f_nature').value;
+            const wrapper = document.getElementById('incoterm_wrapper');
+            if (nature === 'Dédouanement uniquement') {
+                wrapper.classList.add('opacity-40', 'pointer-events-none');
+            } else {
+                wrapper.classList.remove('opacity-40', 'pointer-events-none');
+            }
+        }
+
+        function checkFactureObligatoire() {
+            const isDouaneArrivee = document.getElementById('chk_douane_arrivee').checked;
+            const factureInput = document.getElementById('f_facture');
+            const badge = document.getElementById('badge_facture_req');
+            const editId = document.getElementById('edit_rfq_id').value;
+            
+            // Si on est en mode édition et qu'une facture existe déjà, on ne force pas le ré-upload
+            let hasExistingFacture = false;
+            if (editId) {
+                const existingItem = rfqList.find(r => r.id === editId);
+                if (existingItem && existingItem.docFacture && existingItem.docFacture !== "Non jointe") {
+                    hasExistingFacture = true;
+                }
+            }
+
+            if (isDouaneArrivee) {
+                factureInput.required = !hasExistingFacture;
+                badge.classList.remove('hidden');
+            } else {
+                factureInput.required = false;
+                badge.classList.add('hidden');
+            }
+        }
+
+        // Ouvrir le formulaire pré-rempli pour modifier la demande existante (Transaction ME42)
+        function editCurrentRFQ() {
+            const item = rfqList.find(r => r.id === currentRFQId);
+            if (!item) return;
+
+            document.getElementById('edit_rfq_id').value = item.id;
+            document.getElementById('form-title').innerText = `Modifier la Demande de Cotation (${item.id})`;
+            document.getElementById('form-subtitle').innerText = "Mettez à jour les paramètres qui ont évolué (poids, incoterm, adresses, prestations...)";
+            document.getElementById('form-mode-badge').classList.remove('hidden');
+            document.getElementById('edit-warning-box').classList.remove('hidden');
+            document.getElementById('edit-rfq-label').innerText = item.id;
+            document.getElementById('f_edit_reason').value = '';
+            document.getElementById('f_edit_reason').required = true;
+            document.getElementById('btn-submit-rfq').innerHTML = '<i class="fa-solid fa-save mr-1.5"></i> Enregistrer les modifications';
+
+            // Pré-remplissage des champs
+            document.getElementById('f_demandeur').value = item.demandeur;
+            document.getElementById('f_client').value = item.client;
+            document.getElementById('f_nature').value = item.nature;
+            if (item.incoterm && !item.incoterm.startsWith('N/A')) {
+                document.getElementById('f_incoterm').value = item.incoterm;
+            }
+            toggleIncoterm();
+
+            // Cocher les services correspondants
+            document.querySelectorAll('input[name="services"]').forEach(cb => {
+                cb.checked = item.services.includes(cb.value);
+            });
+
+            document.getElementById('f_ville_depart').value = item.villeDepart;
+            document.getElementById('f_adresse_origine').value = item.adresseOrigine;
+            document.getElementById('f_ville_arrivee').value = item.villeArrivee;
+            document.getElementById('f_adresse_destination').value = item.adresseDestination;
+            document.getElementById('f_mode').value = item.mode;
+            document.getElementById('f_groupage').value = item.groupage;
+
+            document.getElementById('f_marchandise').value = item.marchandise;
+            document.getElementById('f_valeur').value = item.valeur;
+            document.getElementById('f_devise').value = item.devise;
+            document.getElementById('f_emballage').value = item.emballage;
+            document.getElementById('f_nb_colis').value = item.nbColis;
+
+            // Extraction des dimensions si format LxWxH cm
+            let l = item.longueur || '', w = item.largeur || '', h = item.hauteur || '';
+            if (!l && item.dimensions) {
+                const parts = item.dimensions.replace(' cm', '').split('x');
+                if (parts.length === 3) {
+                    l = parts[0] !== '-' ? parts[0] : '';
+                    w = parts[1] !== '-' ? parts[1] : '';
+                    h = parts[2] !== '-' ? parts[2] : '';
+                }
+            }
+            document.getElementById('f_longueur').value = l;
+            document.getElementById('f_largeur').value = w;
+            document.getElementById('f_hauteur').value = h;
+            document.getElementById('f_poids').value = item.poids;
+
+            // Affichage des fichiers déjà joints
+            const facLbl = document.getElementById('current_facture_label');
+            if (item.docFacture && item.docFacture !== "Non jointe") {
+                facLbl.innerText = `Fichier actuel conservé : ${item.docFacture} (sélectionnez un fichier uniquement pour le remplacer)`;
+                facLbl.classList.remove('hidden');
+            } else {
+                facLbl.classList.add('hidden');
+            }
+
+            const pkgLbl = document.getElementById('current_packing_label');
+            if (item.docPacking && item.docPacking !== "Non jointe") {
+                pkgLbl.innerText = `Fichier actuel conservé : ${item.docPacking} (sélectionnez un fichier uniquement pour le remplacer)`;
+                pkgLbl.classList.remove('hidden');
+            } else {
+                pkgLbl.classList.add('hidden');
+            }
+
+            checkFactureObligatoire();
+
+            // Basculer sur la vue formulaire
+            document.getElementById('view-dashboard').classList.add('hidden');
+            document.getElementById('view-detail').classList.add('hidden');
+            document.getElementById('view-create').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function saveRFQForm(e) {
+            e.preventDefault();
+            
+            const editId = document.getElementById('edit_rfq_id').value;
+            const servicesChecked = Array.from(document.querySelectorAll('input[name="services"]:checked')).map(cb => cb.value);
+            const factureFile = document.getElementById('f_facture').files[0];
+            const packingFile = document.getElementById('f_packing').files[0];
+            
+            const nature = document.getElementById('f_nature').value;
+            const incoterm = nature === 'Dédouanement uniquement' ? 'N/A (Douane)' : document.getElementById('f_incoterm').value;
+
+            const lVal = document.getElementById('f_longueur').value;
+            const wVal = document.getElementById('f_largeur').value;
+            const hVal = document.getElementById('f_hauteur').value;
+            const l = lVal || '-';
+            const w = wVal || '-';
+            const h = hVal || '-';
+
+            const nowStr = new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+            const demandeurName = document.getElementById('f_demandeur').value.toUpperCase();
+
+            if (editId) {
+                // --- MODE MODIFICATION (ME42) ---
+                const item = rfqList.find(r => r.id === editId);
+                if (!item) return;
+
+                const reason = document.getElementById('f_edit_reason').value.trim();
+                const changes = [];
+
+                if (item.nature !== nature) changes.push(`Nature : ${item.nature} ➔ ${nature}`);
+                if (item.incoterm !== incoterm) changes.push(`Incoterm : ${item.incoterm} ➔ ${incoterm}`);
+                if (item.mode !== document.getElementById('f_mode').value) changes.push(`Mode : ${item.mode} ➔ ${document.getElementById('f_mode').value}`);
+                if (item.villeDepart !== document.getElementById('f_ville_depart').value) changes.push(`Départ : ${item.villeDepart} ➔ ${document.getElementById('f_ville_depart').value}`);
+                if (item.villeArrivee !== document.getElementById('f_ville_arrivee').value) changes.push(`Arrivée : ${item.villeArrivee} ➔ ${document.getElementById('f_ville_arrivee').value}`);
+                if (String(item.nbColis) !== String(document.getElementById('f_nb_colis').value)) changes.push(`Colis : ${item.nbColis} ➔ ${document.getElementById('f_nb_colis').value}`);
+                if (String(item.poids) !== String(document.getElementById('f_poids').value)) changes.push(`Poids : ${item.poids} kg ➔ ${document.getElementById('f_poids').value} kg`);
+                const newDim = `${l}x${w}x${h} cm`;
+                if (item.dimensions !== newDim) changes.push(`Dimensions : ${item.dimensions} ➔ ${newDim}`);
+
+                item.version = (item.version || 1) + 1;
+                item.statut = "DEMANDE MODIFIÉE";
+                item.demandeur = demandeurName;
+                item.client = document.getElementById('f_client').value.toUpperCase();
+                item.nature = nature;
+                item.incoterm = incoterm;
+                item.services = servicesChecked;
+                item.villeDepart = document.getElementById('f_ville_depart').value;
+                item.adresseOrigine = document.getElementById('f_adresse_origine').value;
+                item.villeArrivee = document.getElementById('f_ville_arrivee').value;
+                item.adresseDestination = document.getElementById('f_adresse_destination').value;
+                item.mode = document.getElementById('f_mode').value;
+                item.groupage = document.getElementById('f_groupage').value;
+                item.marchandise = document.getElementById('f_marchandise').value;
+                item.valeur = document.getElementById('f_valeur').value;
+                item.devise = document.getElementById('f_devise').value;
+                item.emballage = document.getElementById('f_emballage').value;
+                item.nbColis = document.getElementById('f_nb_colis').value;
+                item.longueur = lVal;
+                item.largeur = wVal;
+                item.hauteur = hVal;
+                item.dimensions = newDim;
+                item.poids = document.getElementById('f_poids').value;
+
+                if (factureFile) item.docFacture = factureFile.name;
+                if (packingFile) item.docPacking = packingFile.name;
+
+                const diffSummary = changes.length > 0 ? ` [${changes.join(' | ')}]` : '';
+                item.history.unshift({
+                    date: nowStr,
+                    author: `${demandeurName} (B2B)`,
+                    text: `Modification de la demande (Version ${item.version}) — Motif : "${reason}"${diffSummary}`
+                });
+
+                saveData();
+                resetCreateForm();
+                openDetail(editId);
+                alert(`La demande ${editId} a été mise à jour (Version ${item.version}). Le statut est passé à "DEMANDE MODIFIÉE" pour révision de l'offre.`);
+
+            } else {
+                // --- MODE CRÉATION (ME41) ---
+                const newId = "RFQ-2026-" + String(rfqList.length + 1).padStart(3, '0');
+                const today = new Date().toISOString().split('T')[0];
+
+                const newRFQ = {
+                    id: newId,
+                    version: 1,
+                    date: today,
+                    statut: "EN ATTENTE COTATION",
+                    demandeur: demandeurName,
+                    client: document.getElementById('f_client').value.toUpperCase(),
+                    nature: nature,
+                    incoterm: incoterm,
+                    services: servicesChecked,
+                    villeDepart: document.getElementById('f_ville_depart').value,
+                    adresseOrigine: document.getElementById('f_adresse_origine').value,
+                    villeArrivee: document.getElementById('f_ville_arrivee').value,
+                    adresseDestination: document.getElementById('f_adresse_destination').value,
+                    mode: document.getElementById('f_mode').value,
+                    groupage: document.getElementById('f_groupage').value,
+                    marchandise: document.getElementById('f_marchandise').value,
+                    valeur: document.getElementById('f_valeur').value,
+                    devise: document.getElementById('f_devise').value,
+                    emballage: document.getElementById('f_emballage').value,
+                    nbColis: document.getElementById('f_nb_colis').value,
+                    longueur: lVal,
+                    largeur: wVal,
+                    hauteur: hVal,
+                    dimensions: `${l}x${w}x${h} cm`,
+                    poids: document.getElementById('f_poids').value,
+                    docFacture: factureFile ? factureFile.name : "Non jointe",
+                    docPacking: packingFile ? packingFile.name : "Non jointe",
+                    quote: null,
+                    history: [
+                        { date: nowStr, author: `${demandeurName} (B2B)`, text: "Création de la demande de cotation (Version 1)." }
+                    ]
+                };
+
+                rfqList.unshift(newRFQ);
+                saveData();
+                resetCreateForm();
+                openDetail(newId);
+            }
+        }
+
+        // --- AFFICHAGE TABLEAU DE BORD ---
+        function getBadgeClass(statut) {
+            if (statut === 'EN ATTENTE COTATION') return 'badge-attente';
+            if (statut === 'DEMANDE MODIFIÉE') return 'badge-modifie';
+            if (statut === 'OFFRE SOUMISE') return 'badge-offre';
+            if (statut === 'VALIDÉ') return 'badge-valide';
+            if (statut === 'REJETÉ') return 'badge-rejete';
+            return 'badge-info';
+        }
+
+        function updateStats() {
+            document.getElementById('stat-total').innerText = rfqList.length;
+            document.getElementById('stat-attente').innerText = rfqList.filter(r => r.statut === 'EN ATTENTE COTATION' || r.statut === 'DEMANDE MODIFIÉE').length;
+            document.getElementById('stat-offres').innerText = rfqList.filter(r => r.statut === 'OFFRE SOUMISE').length;
+            document.getElementById('stat-valide').innerText = rfqList.filter(r => r.statut === 'VALIDÉ').length;
+        }
+
+        function renderTable() {
+            updateStats();
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const filterStatut = document.getElementById('filterStatut').value;
+            const tbody = document.getElementById('rfq-table-body');
+            tbody.innerHTML = '';
+
+            const filtered = rfqList.filter(item => {
+                const matchStatut = filterStatut === 'ALL' || item.statut === filterStatut;
+                const matchSearch = item.id.toLowerCase().includes(search) ||
+                                    item.client.toLowerCase().includes(search) ||
+                                    item.demandeur.toLowerCase().includes(search) ||
+                                    item.villeDepart.toLowerCase().includes(search) ||
+                                    item.villeArrivee.toLowerCase().includes(search) ||
+                                    item.marchandise.toLowerCase().includes(search);
+                return matchStatut && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">Aucune demande de cotation trouvée.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(item => {
+                const quoteBadge = item.quote ? `<div class="text-xs font-bold text-blue-700 mt-0.5">${item.quote.total.toFixed(2)} ${item.quote.devise}</div>` : '';
+                const verTag = (item.version && item.version > 1) ? `<span class="ml-1 bg-orange-100 text-orange-800 text-[10px] px-1.5 py-0.2 rounded font-bold">V${item.version}</span>` : '';
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition cursor-pointer";
+                tr.onclick = () => openDetail(item.id);
+                tr.innerHTML = `
+                    <td class="px-4 py-3 whitespace-nowrap">
+                        <div class="font-bold text-blue-900">${item.id}${verTag}</div>
+                        <div class="text-xs text-slate-400">${item.date}</div>
+                    </td>
+                    <td class="px-4 py-3 whitespace-nowrap">
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${getBadgeClass(item.statut)}">${item.statut}</span>
+                        ${quoteBadge}
+                    </td>
+                    <td class="px-4 py-3 font-medium text-slate-700">${item.demandeur}</td>
+                    <td class="px-4 py-3 font-semibold text-slate-800">${item.client}</td>
+                    <td class="px-4 py-3">
+                        <div class="text-xs font-semibold">${item.nature}</div>
+                        <span class="inline-block bg-slate-100 text-slate-700 text-[11px] px-1.5 py-0.5 rounded font-bold mt-0.5">${item.incoterm}</span>
+                    </td>
+                    <td class="px-4 py-3 text-xs">
+                        <div class="font-medium text-slate-700">${item.villeDepart}</div>
+                        <div class="text-slate-400">➔ ${item.villeArrivee}</div>
+                    </td>
+                    <td class="px-4 py-3 text-xs">
+                        <div class="font-medium truncate max-w-[180px]" title="${item.marchandise}">${item.marchandise}</div>
+                        <div class="text-slate-500">${item.nbColis} ${item.emballage} • ${item.poids} kg</div>
+                    </td>
+                    <td class="px-4 py-3 text-right whitespace-nowrap">
+                        <button class="bg-blue-50 hover:bg-blue-100 text-blue-700 px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+                            Ouvrir / Coter
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // --- DÉTAIL DOSSIER & SAISIE OFFRE LOGISTIQUE ---
+        function openDetail(id) {
+            currentRFQId = id;
+            const item = rfqList.find(r => r.id === id);
+            if (!item) return;
+
+            switchTab('detail');
+
+            document.getElementById('det-id').innerText = item.id;
+            document.getElementById('det-version-badge').innerText = `Version ${item.version || 1}`;
+            document.getElementById('det-date').innerText = "Demande créée le " + item.date;
+            
+            const badge = document.getElementById('det-statut-badge');
+            badge.innerText = item.statut;
+            badge.className = "px-3 py-1 rounded-full text-xs font-bold " + getBadgeClass(item.statut);
+
+            document.getElementById('det-demandeur').innerText = item.demandeur;
+            document.getElementById('det-client').innerText = item.client;
+            document.getElementById('det-nature').innerText = `${item.nature} (${item.incoterm})`;
+            document.getElementById('det-mode').innerText = `${item.mode} - ${item.groupage}`;
+            document.getElementById('det-marchandise').innerText = item.marchandise;
+            document.getElementById('det-valeur').innerText = `${item.valeur} ${item.devise}`;
+            
+            document.getElementById('det-ville-dep').innerText = item.villeDepart;
+            document.getElementById('det-adr-dep').innerText = item.adresseOrigine;
+            document.getElementById('det-ville-arr').innerText = item.villeArrivee;
+            document.getElementById('det-adr-arr').innerText = item.adresseDestination;
+
+            document.getElementById('det-colisage').innerText = `${item.nbColis} ${item.emballage} | Dim: ${item.dimensions} | Poids: ${item.poids} kg`;
+            document.getElementById('det-doc-facture').innerText = item.docFacture;
+            document.getElementById('det-doc-packing').innerText = item.docPacking;
+
+            const srvContainer = document.getElementById('det-services-list');
+            srvContainer.innerHTML = item.services.map(s => `<span class="bg-blue-50 text-blue-800 border border-blue-200 px-2 py-0.5 rounded-md font-medium">${s}</span>`).join('');
+
+            // Remplissage du formulaire logisticien
+            const linesContainer = document.getElementById('cost-lines-container');
+            linesContainer.innerHTML = '';
+
+            if (item.quote) {
+                document.getElementById('q_agent').value = item.quote.agent;
+                document.getElementById('q_transit').value = item.quote.transit;
+                document.getElementById('q_validite').value = item.quote.validite;
+                document.getElementById('q_devise').value = item.quote.devise;
+                document.getElementById('q_remarques').value = item.quote.remarques;
+                item.quote.lines.forEach(line => addCostLine(line.desc, line.amount));
+            } else {
+                document.getElementById('q_agent').value = '';
+                document.getElementById('q_transit').value = '';
+                const nextWeek = new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0];
+                document.getElementById('q_validite').value = nextWeek;
+                document.getElementById('q_devise').value = item.devise || 'EUR';
+                document.getElementById('q_remarques').value = '';
+                if (item.services.length > 0) {
+                    item.services.forEach(s => addCostLine(s, ''));
+                } else {
+                    addCostLine('Fret & Prestation logistique', '');
+                }
+            }
+            calculateQuoteTotal();
+            renderTimeline(item);
+        }
+
+        function addCostLine(desc = '', amount = '') {
+            const container = document.getElementById('cost-lines-container');
+            const div = document.createElement('div');
+            div.className = "flex items-center space-x-2 cost-row";
+            div.innerHTML = `
+                <input type="text" placeholder="Libellé du poste (ex: Fret aérien, Dédouanement, Livraison...)" value="${desc}" required class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm cost-desc">
+                <input type="number" step="0.01" placeholder="Montant" value="${amount}" oninput="calculateQuoteTotal()" required class="w-36 border border-slate-300 rounded-lg px-3 py-1.5 text-sm text-right cost-amount">
+                <button type="button" onclick="this.parentElement.remove(); calculateQuoteTotal();" class="text-slate-400 hover:text-red-600 px-2">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+            `;
+            container.appendChild(div);
+        }
+
+        function calculateQuoteTotal() {
+            const amounts = document.querySelectorAll('.cost-amount');
+            const devise = document.getElementById('q_devise').value;
+            let total = 0;
+            amounts.forEach(inp => {
+                const val = parseFloat(inp.value);
+                if (!isNaN(val)) total += val;
+            });
+            document.getElementById('q_total_display').innerText = `${total.toFixed(2)} ${devise}`;
+            return total;
+        }
+
+        function saveLogisticQuote(e) {
+            e.preventDefault();
+            const item = rfqList.find(r => r.id === currentRFQId);
+            if (!item) return;
+
+            const rows = document.querySelectorAll('.cost-row');
+            const lines = [];
+            rows.forEach(row => {
+                const desc = row.querySelector('.cost-desc').value;
+                const amount = parseFloat(row.querySelector('.cost-amount').value) || 0;
+                if (desc.trim() !== '') {
+                    lines.push({ desc, amount });
+                }
+            });
+
+            const total = calculateQuoteTotal();
+            const devise = document.getElementById('q_devise').value;
+            const agent = document.getElementById('q_agent').value;
+
+            item.quote = {
+                agent: agent,
+                transit: document.getElementById('q_transit').value,
+                validite: document.getElementById('q_validite').value,
+                devise: devise,
+                remarques: document.getElementById('q_remarques').value,
+                lines: lines,
+                total: total
+            };
+
+            item.statut = "OFFRE SOUMISE";
+            const nowStr = new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+            item.history.unshift({
+                date: nowStr,
+                author: `${agent} (Logistique)`,
+                text: `Offre de cotation soumise (sur Version ${item.version || 1}) : ${total.toFixed(2)} ${devise}.`
+            });
+
+            saveData();
+            openDetail(currentRFQId);
+            alert("La cotation a bien été enregistrée et soumise ! Vous pouvez maintenant la télécharger en PDF.");
+        }
+
+        // --- WORKFLOW VALIDATION & SUIVI ---
+        function updateStatus(newStatut, message) {
+            const item = rfqList.find(r => r.id === currentRFQId);
+            if (!item) return;
+            item.statut = newStatut;
+            const nowStr = new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+            item.history.unshift({
+                date: nowStr,
+                author: `${item.demandeur} (B2B)`,
+                text: message
+            });
+            saveData();
+            openDetail(currentRFQId);
+        }
+
+        function askMoreInfo() {
+            const question = prompt("Quelle précision ou révision souhaitez-vous demander au logisticien ?");
+            if (question && question.trim() !== "") {
+                updateStatus("INFOS COMPLÉMENTAIRES", "Demande de précision / révision : " + question);
+            }
+        }
+
+        function addTrackingStep() {
+            const item = rfqList.find(r => r.id === currentRFQId);
+            if (!item) return;
+            const preset = document.getElementById('track_preset').value;
+            const note = document.getElementById('track_note').value;
+            const fullText = note ? `${preset} — (${note})` : preset;
+
+            const nowStr = new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+            item.history.unshift({
+                date: nowStr,
+                author: "Suivi Logistique",
+                text: fullText
+            });
+            document.getElementById('track_note').value = '';
+            saveData();
+            renderTimeline(item);
+        }
+
+        function renderTimeline(item) {
+            const container = document.getElementById('tracking-timeline');
+            container.innerHTML = item.history.map((h, index) => `
+                <div class="relative pl-4 border-l-2 ${index === 0 ? 'border-blue-600' : 'border-slate-300'} pb-2">
+                    <div class="w-2.5 h-2.5 rounded-full ${index === 0 ? 'bg-blue-600' : 'bg-slate-400'} absolute -left-[6px] top-1"></div>
+                    <p class="text-[11px] text-slate-400">${h.date} • <strong>${h.author}</strong></p>
+                    <p class="text-xs text-slate-700 mt-0.5">${h.text}</p>
+                </div>
+            `).join('');
+        }
+
+        // --- EXPORTATION PDF CLIENT INTERNE ---
+        function downloadPDF() {
+            const item = rfqList.find(r => r.id === currentRFQId);
+            if (!item) return;
+
+            if (!item.quote) {
+                alert("Veuillez d'abord renseigner et enregistrer les montants dans l'Espace Logisticien avant de générer le PDF.");
+                return;
+            }
+
+            // Remplissage du gabarit PDF
+            document.getElementById('pdf-id').innerText = item.id;
+            document.getElementById('pdf-version').innerText = `(Version ${item.version || 1})`;
+            document.getElementById('pdf-date').innerText = "Date d'émission : " + new Date().toLocaleDateString('fr-FR');
+            document.getElementById('pdf-validite').innerText = "Offre valable jusqu'au : " + item.quote.validite;
+            document.getElementById('pdf-demandeur').innerText = item.demandeur;
+            document.getElementById('pdf-client').innerText = item.client;
+            document.getElementById('pdf-nature').innerText = `${item.nature} (Incoterm : ${item.incoterm})`;
+            document.getElementById('pdf-mode').innerText = `${item.mode} (${item.groupage})`;
+
+            document.getElementById('pdf-ville-dep').innerText = item.villeDepart;
+            document.getElementById('pdf-adr-dep').innerText = item.adresseOrigine;
+            document.getElementById('pdf-ville-arr').innerText = item.villeArrivee;
+            document.getElementById('pdf-adr-arr').innerText = item.adresseDestination;
+
+            document.getElementById('pdf-marchandise').innerText = item.marchandise;
+            document.getElementById('pdf-colisage').innerText = `${item.nbColis} ${item.emballage} (${item.dimensions} - ${item.poids} kg)`;
+            document.getElementById('pdf-valeur').innerText = `${item.valeur} ${item.devise}`;
+            document.getElementById('pdf-services').innerText = item.services.join(', ') || 'Standard';
+
+            const tbody = document.getElementById('pdf-cost-lines');
+            tbody.innerHTML = item.quote.lines.map(l => `
+                <tr>
+                    <td class="border border-slate-300 px-3 py-2">${l.desc}</td>
+                    <td class="border border-slate-300 px-3 py-2 text-right font-medium">${l.amount.toFixed(2)} ${item.quote.devise}</td>
+                </tr>
+            `).join('');
+
+            document.getElementById('pdf-total').innerText = `${item.quote.total.toFixed(2)} ${item.quote.devise}`;
+            document.getElementById('pdf-transit').innerText = item.quote.transit;
+            document.getElementById('pdf-remarques').innerText = item.quote.remarques || "Aucune remarque particulière.";
+            document.getElementById('pdf-agent').innerText = item.quote.agent;
+
+            // Génération du fichier PDF
+            const element = document.getElementById('pdf-template');
+            const opt = {
+                margin:       10,
+                filename:     `Cotation_${item.id}_V${item.version || 1}_${item.client.replace(/\s+/g, '_')}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2 },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(element).save();
+        }
+
+        // Sauvegarde JSON de secours
+        function exportBackup() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(rfqList, null, 2));
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute("href", dataStr);
+            dlAnchor.setAttribute("download", "sauvegarde_cotations_logiquote.json");
+            document.body.appendChild(dlAnchor);
+            dlAnchor.click();
+            dlAnchor.remove();
+        }
+
+        // Initialisation au chargement
+        renderTable();
+    </script>
+</body>
+</html>
