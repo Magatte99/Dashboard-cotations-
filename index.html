@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Poste de Pilotage Supply Chain</title>
+    <title>Cockpit Supply Chain Pro</title>
     <style>
         :root {
-            --primary: #1e3a8a;
-            --primary-light: #3b82f6;
+            --primary: #0f172a;
+            --primary-accent: #2563eb;
             --bg: #f1f5f9;
             --card: #ffffff;
             --text: #1e293b;
@@ -20,27 +20,60 @@
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-        body { background-color: var(--bg); color: var(--text); padding: 20px; line-height: 1.5; }
+        body { background-color: var(--bg); color: var(--text); line-height: 1.5; }
 
-        /* En-tête */
-        header {
+        /* Barre supérieure et Navigation */
+        .top-bar {
             background: var(--primary);
             color: white;
-            padding: 15px 25px;
-            border-radius: 10px;
+            padding: 15px 30px 0 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header-main {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
+            padding-bottom: 15px;
             flex-wrap: wrap;
             gap: 15px;
         }
-        header h1 { font-size: 1.4rem; font-weight: 600; }
-        .shift-info { display: flex; align-items: center; gap: 15px; background: rgba(255,255,255,0.1); padding: 8px 15px; border-radius: 8px; font-size: 0.9rem; }
-        .btn-outline { background: transparent; border: 1px solid white; color: white; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 0.85rem; }
-        .btn-outline:hover { background: rgba(255,255,255,0.2); }
+        .header-main h1 { font-size: 1.35rem; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+        .shift-info { display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.1); padding: 6px 14px; border-radius: 8px; font-size: 0.85rem; }
+        
+        /* Onglets de navigation (Pages) */
+        .nav-tabs {
+            display: flex;
+            gap: 5px;
+            overflow-x: auto;
+        }
+        .nav-tab {
+            background: rgba(255,255,255,0.08);
+            color: #cbd5e1;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px 8px 0 0;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .nav-tab:hover { background: rgba(255,255,255,0.15); color: white; }
+        .nav-tab.active {
+            background: var(--bg);
+            color: var(--primary);
+            font-weight: 600;
+        }
 
-        /* Grille principale */
+        /* Conteneur principal */
+        .container { max-width: 1440px; margin: 0 auto; padding: 25px; }
+        .page-view { display: none; animation: fadeIn 0.2s ease-in-out; }
+        .page-view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Grille Dashboard */
         .dashboard-grid {
             display: grid;
             grid-template-columns: repeat(12, 1fr);
@@ -50,23 +83,23 @@
             background: var(--card);
             border-radius: 10px;
             padding: 20px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
             border: 1px solid var(--border);
             display: flex;
             flex-direction: column;
         }
-        .card h2 {
-            font-size: 1.1rem;
-            color: var(--primary);
-            margin-bottom: 15px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid var(--bg);
+        .card-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--bg);
+            flex-wrap: wrap;
+            gap: 10px;
         }
+        .card-header h2 { font-size: 1.1rem; color: var(--primary); display: flex; align-items: center; gap: 8px; }
 
-        /* Tailles des colonnes */
         .col-8 { grid-column: span 8; }
         .col-4 { grid-column: span 4; }
         .col-6 { grid-column: span 6; }
@@ -76,181 +109,387 @@
             .col-8, .col-4, .col-6 { grid-column: span 12; }
         }
 
-        /* Formulaires compacts */
+        /* Boutons */
+        button { cursor: pointer; font-family: inherit; }
+        .btn-primary {
+            background: var(--primary-accent);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-secondary {
+            background: white;
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .btn-secondary:hover { background: var(--bg); }
+        .btn-outline-light { background: transparent; border: 1px solid rgba(255,255,255,0.4); color: white; padding: 4px 10px; border-radius: 5px; font-size: 0.8rem; }
+        .btn-outline-light:hover { background: rgba(255,255,255,0.15); }
+        .btn-danger { background: var(--danger); color: white; border: none; padding: 5px 9px; border-radius: 5px; font-size: 0.8rem; }
+
+        /* Formulaires */
         .form-row { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        .field-group { display: flex; flex-direction: column; gap: 4px; }
+        .field-group label { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+        
         input, select, textarea {
             padding: 8px 12px;
             border: 1px solid var(--border);
             border-radius: 6px;
             font-size: 0.9rem;
             outline: none;
+            background: white;
         }
-        input:focus, select:focus, textarea:focus { border-color: var(--primary-light); }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary-accent); }
         .flex-1 { flex: 1; min-width: 140px; }
-        
-        button.btn-primary {
-            background: var(--primary-light);
-            color: white;
-            border: none;
-            padding: 8px 15px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: 500;
-            transition: background 0.2s;
-        }
-        button.btn-primary:hover { background: var(--primary); }
-        button.btn-danger { background: var(--danger); color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; }
 
-        /* Tableau Cotations */
-        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-        th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
-        th { background: var(--bg); color: var(--text-muted); font-weight: 600; }
-        .badge { padding: 3px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
-        .badge-attente { background: #fef3c7; color: #b45309; }
-        .badge-recu { background: #dbeafe; color: #1d4ed8; }
-        .badge-valide { background: #d1fae5; color: #047857; }
+        /* Tableaux */
+        table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); }
+        th { background: #f8fafc; color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+        tr:hover td { background: #f8fafc; }
+
+        /* Badges */
+        .badge { padding: 3px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; display: inline-block; }
+        .badge-mode { background: #e0e7ff; color: #3730a3; }
+        .badge-incoterm { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+        .price-tag { font-weight: 700; color: var(--primary); }
 
         /* Listes (Tâches & Agenda) */
-        .item-list { list-style: none; display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; }
+        .item-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
         .list-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
             padding: 10px 12px;
-            background: var(--bg);
+            background: #f8fafc;
             border-radius: 6px;
-            border-left: 4px solid var(--primary-light);
-            transition: all 0.3s;
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--primary-accent);
         }
         .list-item.completed { opacity: 0.6; text-decoration: line-through; border-left-color: var(--success); }
-        
-        /* État fin de journée (Rouge) */
         .list-item.overdue {
             background-color: var(--danger-bg);
-            border: 1px solid var(--danger);
-            border-left: 5px solid var(--danger);
+            border-color: var(--danger);
+            border-left-width: 5px;
             color: #991b1b;
             font-weight: 500;
         }
-
         .task-left { display: flex; align-items: center; gap: 10px; }
         .task-date { font-size: 0.75rem; color: var(--text-muted); background: white; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border); }
 
-        /* Notes et Bilan */
-        textarea { width: 100%; resize: vertical; min-height: 120px; }
-        .save-status { font-size: 0.8rem; color: var(--success); margin-top: 5px; text-align: right; height: 18px; }
+        /* Notes & Bilan */
+        textarea { width: 100%; resize: vertical; min-height: 110px; }
+        .save-status { font-size: 0.8rem; color: var(--success); margin-top: 4px; text-align: right; height: 18px; }
 
-        /* Modales (Horaires & Report fin de journée) */
+        /* Modales */
         .modal-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(15, 23, 42, 0.75);
             display: none; justify-content: center; align-items: center; z-index: 1000;
+            padding: 15px;
         }
         .modal {
-            background: white; padding: 25px; border-radius: 12px; width: 90%; max-width: 450px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            background: white; padding: 25px; border-radius: 12px; width: 100%; max-width: 650px;
+            max-height: 90vh; overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
         }
-        .modal h3 { color: var(--primary); margin-bottom: 10px; }
-        .modal p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 15px; }
-        .modal-field { margin-bottom: 15px; }
-        .modal-field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; }
-        .modal-field input { width: 100%; }
-        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+        .modal-sm { max-width: 440px; }
+        .modal h3 { color: var(--primary); margin-bottom: 15px; font-size: 1.2rem; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; border-top: 1px solid var(--border); padding-top: 15px; }
     </style>
 </head>
 <body>
 
-    <header>
-        <div>
-            <h1>📦 Cockpit Opérationnel Supply Chain</h1>
-            <small id="currentDateDisplay" style="opacity: 0.8;"></small>
-        </div>
-        <div class="shift-info">
-            <span id="shiftDisplay">Horaires : Non définis</span>
-            <button class="btn-outline" onclick="openShiftModal()">Modifier horaires</button>
-        </div>
-    </header>
-
-    <div class="dashboard-grid">
-        
-        <div class="card col-8">
-            <h2>
-                <span>📋 Demandes de cotations en cours</span>
-                <span id="cotationCount" style="font-size: 0.85rem; color: var(--text-muted);">0 dossier(s)</span>
-            </h2>
-            <div class="form-row">
-                <input type="text" id="cotRef" class="flex-1" placeholder="Réf / Produit / Transport...">
-                <input type="text" id="cotDemandeur" placeholder="Collègue demandeur" style="width: 160px;">
-                <input type="text" id="cotFournisseur" placeholder="Fournisseur / Transitaire" style="width: 170px;">
-                <select id="cotStatut">
-                    <option value="En attente">En attente prix</option>
-                    <option value="Reçu">Offre reçue</option>
-                    <option value="Validé">Transmis / Validé</option>
-                </select>
-                <button class="btn-primary" onclick="addCotation()">+ Ajouter</button>
+    <div class="top-bar">
+        <div class="header-main">
+            <div>
+                <h1>📦 Cockpit Opérationnel Supply Chain</h1>
+                <small id="currentDateDisplay" style="color: #94a3b8;"></small>
             </div>
-            <div style="overflow-x: auto;">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Dossier / Besoin</th>
-                            <th>Demandeur</th>
-                            <th>Prestataire</th>
-                            <th>Statut</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="cotationsTableBody"></tbody>
-                </table>
+            <div class="shift-info">
+                <span id="shiftDisplay">Horaires : Non définis</span>
+                <button class="btn-outline-light" onclick="openShiftModal()">Modifier</button>
             </div>
         </div>
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchTab('overview', this)">🏠 Vue d'ensemble</button>
+            <button class="nav-tab" onclick="switchTab('cotations-page', this)">📋 Demandes de Cotations (<span id="navCotCount">0</span>)</button>
+            <button class="nav-tab" onclick="switchTab('tasks-page', this)">✅ Tâches & Agenda (<span id="navTaskCount">0</span>)</button>
+        </div>
+    </div>
 
-        <div class="card col-4">
-            <h2>
-                <span>✅ Tâches à accomplir</span>
-                <button class="btn-outline" style="color: var(--danger); border-color: var(--danger);" onclick="triggerEndOfDayCheck(true)">Tester fin de journée</button>
-            </h2>
-            <div class="form-row">
-                <input type="text" id="taskInput" class="flex-1" placeholder="Nouvelle tâche...">
-                <input type="date" id="taskDate">
-                <button class="btn-primary" onclick="addTask()">+</button>
+    <div class="container">
+
+        <div id="overview" class="page-view active">
+            <div class="dashboard-grid">
+                
+                <div class="card col-8">
+                    <div class="card-header">
+                        <h2>📋 Demandes de cotations en cours</h2>
+                        <div style="display: flex; gap: 8px;">
+                            <button class="btn-primary" onclick="openCotationModal()">+ Nouvelle cotation</button>
+                            <button class="btn-secondary" onclick="switchTab('cotations-page', document.querySelectorAll('.nav-tab')[1])">Agrandir ↗</button>
+                        </div>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Réf / Marchandise</th>
+                                    <th>Mode / Incoterm</th>
+                                    <th>Transitaire</th>
+                                    <th>Prix</th>
+                                    <th>Statut</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="overviewCotationsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card col-4">
+                    <div class="card-header">
+                        <h2>✅ Tâches du jour</h2>
+                        <button class="btn-secondary" onclick="switchTab('tasks-page', document.querySelectorAll('.nav-tab')[2])">Agrandir ↗</button>
+                    </div>
+                    <div class="form-row">
+                        <input type="text" id="quickTaskInput" class="flex-1" placeholder="Ajouter une tâche..." onkeypress="if(event.key==='Enter') addTask('quick')">
+                        <button class="btn-primary" onclick="addTask('quick')">+</button>
+                    </div>
+                    <ul class="item-list" id="overviewTasksList" style="max-height: 260px; overflow-y: auto;"></ul>
+                </div>
+
+                <div class="card col-6">
+                    <div class="card-header">
+                        <h2>📅 Agenda & Réunions</h2>
+                    </div>
+                    <div class="form-row">
+                        <input type="time" id="quickAgendaTime">
+                        <input type="text" id="quickAgendaTitle" class="flex-1" placeholder="Réunion, point transport..." onkeypress="if(event.key==='Enter') addAgenda('quick')">
+                        <button class="btn-primary" onclick="addAgenda('quick')">+</button>
+                    </div>
+                    <ul class="item-list" id="overviewAgendaList" style="max-height: 220px; overflow-y: auto;"></ul>
+                </div>
+
+                <div class="card col-6">
+                    <div class="card-header">
+                        <h2>📝 Bloc-notes rapide</h2>
+                    </div>
+                    <textarea id="quickNotes" placeholder="Numéros BL/AWB, contacts urgents, mémos..." oninput="saveTextData()"></textarea>
+                    <div class="save-status" id="notesStatus"></div>
+                </div>
+
+                <div class="card col-12">
+                    <div class="card-header">
+                        <h2>📊 Bilan de la journée</h2>
+                    </div>
+                    <textarea id="dailySummary" style="min-height: 85px;" placeholder="Dossiers clôturés, alertes retards, priorités pour demain matin..." oninput="saveTextData()"></textarea>
+                    <div class="save-status" id="summaryStatus"></div>
+                </div>
+
             </div>
-            <ul class="item-list" id="tasksList"></ul>
         </div>
 
-        <div class="card col-6">
-            <h2><span>📅 Agenda & Réunions du jour</span></h2>
-            <div class="form-row">
-                <input type="time" id="agendaTime">
-                <input type="text" id="agendaTitle" class="flex-1" placeholder="Point transport, réunion fournisseur...">
-                <button class="btn-primary" onclick="addAgenda()">+ Ajouter</button>
+        <div id="cotations-page" class="page-view">
+            <div class="card">
+                <div class="card-header">
+                    <h2>📋 Gestion Complète des Demandes de Cotations</h2>
+                    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                        <input type="text" id="searchCotation" placeholder="🔍 Filtrer (réf, transitaire, demandeur)..." oninput="renderAllCotations()" style="width: 260px;">
+                        <select id="filterStatut" onchange="renderAllCotations()">
+                            <option value="ALL">Tous les statuts</option>
+                            <option value="En attente">En attente prix</option>
+                            <option value="Reçu">Offre reçue</option>
+                            <option value="Validé">Transmis / Validé</option>
+                            <option value="Relance">À relancer</option>
+                        </select>
+                        <button class="btn-primary" onclick="openCotationModal()">+ Nouvelle demande de cotation</button>
+                    </div>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Dossier / Marchandise</th>
+                                <th>Demandeur</th>
+                                <th>Transport & Incoterm</th>
+                                <th>Trajet (Origine → Dest.)</th>
+                                <th>Transitaire / Fournisseur</th>
+                                <th>Prix & Validité</th>
+                                <th>Transit Time</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fullCotationsBody"></tbody>
+                    </table>
+                </div>
             </div>
-            <ul class="item-list" id="agendaList"></ul>
         </div>
 
-        <div class="card col-6">
-            <h2><span>📝 Bloc-notes rapide</span></h2>
-            <textarea id="quickNotes" placeholder="Numéros de suivi, contacts urgents, mémos en vrac..." oninput="saveTextData()"></textarea>
-            <div class="save-status" id="notesStatus"></div>
-        </div>
+        <div id="tasks-page" class="page-view">
+            <div class="dashboard-grid">
+                <div class="card col-7" style="grid-column: span 7;">
+                    <div class="card-header">
+                        <h2>✅ Planificateur de Tâches</h2>
+                        <button class="btn-secondary" style="color: var(--danger); border-color: var(--danger);" onclick="triggerEndOfDayCheck(true)">Tester alerte fin de journée</button>
+                    </div>
+                    <div class="form-row">
+                        <input type="text" id="fullTaskInput" class="flex-1" placeholder="Description précise de la tâche..." onkeypress="if(event.key==='Enter') addTask('full')">
+                        <input type="date" id="fullTaskDate">
+                        <button class="btn-primary" onclick="addTask('full')">Ajouter la tâche</button>
+                    </div>
+                    <ul class="item-list" id="fullTasksList"></ul>
+                </div>
 
-        <div class="card col-12">
-            <h2><span>📊 Bilan de la journée</span></h2>
-            <textarea id="dailySummary" style="min-height: 90px;" placeholder="Points bloquants résolus, retards transporteurs signalés, priorités pour demain matin..." oninput="saveTextData()"></textarea>
-            <div class="save-status" id="summaryStatus"></div>
+                <div class="card col-5" style="grid-column: span 5;">
+                    <div class="card-header">
+                        <h2>📅 Agenda Détaillé du Jour</h2>
+                    </div>
+                    <div class="form-row">
+                        <input type="time" id="fullAgendaTime">
+                        <input type="text" id="fullAgendaTitle" class="flex-1" placeholder="Objet de la réunion ou du créneau..." onkeypress="if(event.key==='Enter') addAgenda('full')">
+                        <button class="btn-primary" onclick="addAgenda('full')">Ajouter</button>
+                    </div>
+                    <ul class="item-list" id="fullAgendaList"></ul>
+                </div>
+            </div>
         </div>
 
     </div>
 
-    <div class="modal-overlay" id="shiftModal">
+    <div class="modal-overlay" id="cotationModal">
         <div class="modal">
+            <h3 id="cotModalTitle">📋 Nouvelle Demande de Cotation</h3>
+            <input type="hidden" id="editCotId">
+            
+            <div class="form-grid">
+                <div class="field-group">
+                    <label>Réf / Marchandise / Poids-Vol *</label>
+                    <input type="text" id="mCotRef" placeholder="Ex: 2x40HC Pièces détachées (42T)">
+                </div>
+                <div class="field-group">
+                    <label>Collègue demandeur</label>
+                    <input type="text" id="mCotDemandeur" placeholder="Ex: Sarah (Service Achats)">
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="field-group">
+                    <label>Mode de transport</label>
+                    <select id="mCotMode">
+                        <option value="Maritime FCL">🚢 Maritime FCL (Conteneur)</option>
+                        <option value="Maritime LCL">🚢 Maritime LCL (Groupage)</option>
+                        <option value="Aérien">✈️ Aérien</option>
+                        <option value="Routier">🚛 Routier</option>
+                        <option value="Express / Courrier">📦 Express / Courrier</option>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label>Incoterm</label>
+                    <select id="mCotIncoterm">
+                        <option value="EXW">EXW (Ex Works)</option>
+                        <option value="FCA">FCA (Free Carrier)</option>
+                        <option value="FOB">FOB (Free On Board)</option>
+                        <option value="CFR">CFR (Cost and Freight)</option>
+                        <option value="CIF">CIF (Cost, Insurance & Freight)</option>
+                        <option value="CPT">CPT</option>
+                        <option value="CIP">CIP</option>
+                        <option value="DAP">DAP (Delivered At Place)</option>
+                        <option value="DDP">DDP (Delivered Duty Paid)</option>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label>Transitaire / Prestataire</label>
+                    <input type="text" id="mCotFournisseur" placeholder="Ex: Bolloré, DHL, Maersk...">
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="field-group">
+                    <label>Origine (POL / Aéroport / Ville)</label>
+                    <input type="text" id="mCotOrigine" placeholder="Ex: Shanghai, Chine">
+                </div>
+                <div class="field-group">
+                    <label>Destination (POD / Entrepôt)</label>
+                    <input type="text" id="mCotDest" placeholder="Ex: Port de Dakar">
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="field-group">
+                    <label>Prix / Montant coté</label>
+                    <div style="display: flex; gap: 5px;">
+                        <input type="number" id="mCotPrix" placeholder="0.00" style="flex: 1;">
+                        <select id="mCotDevise" style="width: 90px;">
+                            <option value="FCFA">FCFA</option>
+                            <option value="EUR">EUR (€)</option>
+                            <option value="USD">USD ($)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="field-group">
+                    <label>Transit Time estimé</label>
+                    <input type="text" id="mCotTransit" placeholder="Ex: 28 jours / 48h">
+                </div>
+                <div class="field-group">
+                    <label>Validité de l'offre</label>
+                    <input type="date" id="mCotValidite">
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="field-group">
+                    <label>Statut du dossier</label>
+                    <select id="mCotStatut">
+                        <option value="En attente">⏳ En attente prix</option>
+                        <option value="Relance">🔔 À relancer</option>
+                        <option value="Reçu">📩 Offre reçue</option>
+                        <option value="Validé">✅ Transmis / Validé</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="field-group">
+                <label>Détails tarifaires & Remarques (Surcharges, franchise surestaries, conditions...)</label>
+                <textarea id="mCotNotes" style="min-height: 75px;" placeholder="Ex: Fret de base 2400$ + BAF 150$. 14 jours de franchise à destination..."></textarea>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeCotationModal()">Annuler</button>
+                <button class="btn-primary" onclick="saveCotation()">Enregistrer la cotation</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="shiftModal">
+        <div class="modal modal-sm">
             <h3>🕒 Vos horaires aujourd'hui</h3>
-            <p>Indiquez votre heure de fin de journée. Les tâches non terminées passeront en rouge à cette heure pour vous proposer un report.</p>
-            <div class="modal-field">
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 15px;">Indiquez votre heure de fin de journée. Les tâches non terminées passeront en rouge à cette heure pour vous proposer un report.</p>
+            <div class="field-group" style="margin-bottom: 12px;">
                 <label>Heure de début :</label>
                 <input type="time" id="startTimeInput" value="08:30">
             </div>
-            <div class="modal-field">
+            <div class="field-group">
                 <label>Heure de fin prévue :</label>
                 <input type="time" id="endTimeInput" value="17:30">
             </div>
@@ -261,24 +500,24 @@
     </div>
 
     <div class="modal-overlay" id="eodModal">
-        <div class="modal">
+        <div class="modal modal-sm">
             <h3 style="color: var(--danger);">⏰ Fin de journée atteinte</h3>
-            <p>Certaines de vos tâches du jour n'ont pas été cochées et apparaissent désormais en rouge.</p>
-            <p><strong>Souhaitez-vous reporter automatiquement ces tâches non accomplies à demain ?</strong></p>
+            <p style="font-size: 0.9rem; margin-bottom: 10px;">Certaines de vos tâches du jour n'ont pas été cochées et apparaissent désormais en rouge.</p>
+            <p style="font-size: 0.9rem;"><strong>Souhaitez-vous reporter automatiquement ces tâches non accomplies à demain ?</strong></p>
             <div class="modal-actions">
-                <button class="btn-outline" style="color: var(--text); border-color: var(--border);" onclick="closeEodModal()">Non, laisser ainsi</button>
+                <button class="btn-secondary" onclick="closeEodModal()">Non, laisser ainsi</button>
                 <button class="btn-primary" onclick="postponeTasksToTomorrow()">Oui, reporter à demain</button>
             </div>
         </div>
     </div>
 
     <script>
-        // --- INITIALISATION DES DONNÉES (LOCALSTORAGE) ---
+        // --- INITIALISATION ---
         const todayStr = new Date().toISOString().split('T')[0];
-        document.getElementById('taskDate').value = todayStr;
+        document.getElementById('fullTaskDate').value = todayStr;
         document.getElementById('currentDateDisplay').textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 
-        let data = JSON.parse(localStorage.getItem('supply_dashboard_v1')) || {
+        let data = JSON.parse(localStorage.getItem('supply_cockpit_v2')) || {
             shift: { date: '', start: '08:30', end: '17:30', eodPrompted: false },
             cotations: [],
             tasks: [],
@@ -288,13 +527,29 @@
         };
 
         function saveData() {
-            localStorage.setItem('supply_dashboard_v1', JSON.stringify(data));
+            localStorage.setItem('supply_cockpit_v2', JSON.stringify(data));
+            updateNavCounters();
+        }
+
+        function updateNavCounters() {
+            const activeCot = data.cotations.filter(c => c.statut !== 'Validé').length;
+            const activeTasks = data.tasks.filter(t => !t.done).length;
+            document.getElementById('navCotCount').textContent = activeCot;
+            document.getElementById('navTaskCount').textContent = activeTasks;
+        }
+
+        // --- NAVIGATION PAR ONGLETS (PAGES) ---
+        function switchTab(pageId, tabElement) {
+            document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            
+            document.getElementById(pageId).classList.add('active');
+            if (tabElement) tabElement.classList.add('active');
         }
 
         // --- GESTION DES HORAIRES ---
         function checkShiftOnLoad() {
             if (data.shift.date !== todayStr) {
-                // Nouvelle journée : on demande les horaires
                 document.getElementById('startTimeInput').value = data.shift.start || '08:30';
                 document.getElementById('endTimeInput').value = data.shift.end || '17:30';
                 openShiftModal();
@@ -303,27 +558,24 @@
             }
         }
 
-        function openShiftModal() {
-            document.getElementById('shiftModal').style.display = 'flex';
-        }
-
+        function openShiftModal() { document.getElementById('shiftModal').style.display = 'flex'; }
         function saveShift() {
             const start = document.getElementById('startTimeInput').value;
             const end = document.getElementById('endTimeInput').value;
             if (!start || !end) return alert("Veuillez renseigner les deux horaires.");
 
-            data.shift = { date: todayStr, start: start, end: end, eodPrompted: false };
+            data.shift = { date: todayStr, start, end, eodPrompted: false };
             saveData();
             updateShiftDisplay();
             document.getElementById('shiftModal').style.display = 'none';
-            renderTasks();
+            renderAllTasks();
         }
 
         function updateShiftDisplay() {
             document.getElementById('shiftDisplay').textContent = `Horaires : ${data.shift.start} - ${data.shift.end}`;
         }
 
-        // --- VÉRIFICATION FIN DE JOURNÉE ---
+        // --- FIN DE JOURNÉE ---
         function isEndOfDayReached() {
             if (!data.shift.end) return false;
             const now = new Date();
@@ -339,9 +591,8 @@
                 if (manualTest) alert("Toutes vos tâches du jour sont déjà terminées !");
                 return;
             }
-
             if (manualTest || (isEndOfDayReached() && !data.shift.eodPrompted)) {
-                renderTasks(manualTest); // Colore en rouge
+                renderAllTasks(manualTest);
                 document.getElementById('eodModal').style.display = 'flex';
                 if (!manualTest) {
                     data.shift.eodPrompted = true;
@@ -350,182 +601,275 @@
             }
         }
 
-        function closeEodModal() {
-            document.getElementById('eodModal').style.display = 'none';
-        }
-
+        function closeEodModal() { document.getElementById('eodModal').style.display = 'none'; }
         function postponeTasksToTomorrow() {
             const tomorrow = new Date();
             tomorrow.setDate(tomorrow.getDate() + 1);
             const tomorrowStr = tomorrow.toISOString().split('T')[0];
 
             data.tasks.forEach(task => {
-                if (!task.done && task.date <= todayStr) {
-                    task.date = tomorrowStr;
-                }
+                if (!task.done && task.date <= todayStr) task.date = tomorrowStr;
             });
-
             saveData();
-            renderTasks();
+            renderAllTasks();
             closeEodModal();
         }
 
-        // --- MODULE 1 : COTATIONS ---
-        function addCotation() {
-            const ref = document.getElementById('cotRef').value.trim();
-            const demandeur = document.getElementById('cotDemandeur').value.trim();
-            const fournisseur = document.getElementById('cotFournisseur').value.trim();
-            const statut = document.getElementById('cotStatut').value;
-
-            if (!ref) return alert("Veuillez indiquer la référence ou le besoin de la cotation.");
-
-            data.cotations.push({ id: Date.now(), ref, demandeur: demandeur || '-', fournisseur: fournisseur || '-', statut });
-            saveData();
-            renderCotations();
-
-            document.getElementById('cotRef').value = '';
-            document.getElementById('cotDemandeur').value = '';
-            document.getElementById('cotFournisseur').value = '';
+        // --- MODULE COTATIONS COMPLET ---
+        function openCotationModal(id = null) {
+            document.getElementById('cotationModal').style.display = 'flex';
+            if (id) {
+                const c = data.cotations.find(item => item.id === id);
+                document.getElementById('cotModalTitle').textContent = "✏️ Modifier / Détails de la Cotation";
+                document.getElementById('editCotId').value = c.id;
+                document.getElementById('mCotRef').value = c.ref;
+                document.getElementById('mCotDemandeur').value = c.demandeur;
+                document.getElementById('mCotMode').value = c.mode;
+                document.getElementById('mCotIncoterm').value = c.incoterm;
+                document.getElementById('mCotFournisseur').value = c.fournisseur;
+                document.getElementById('mCotOrigine').value = c.origine;
+                document.getElementById('mCotDest').value = c.dest;
+                document.getElementById('mCotPrix').value = c.prix;
+                document.getElementById('mCotDevise').value = c.devise;
+                document.getElementById('mCotTransit').value = c.transit;
+                document.getElementById('mCotValidite').value = c.validite;
+                document.getElementById('mCotStatut').value = c.statut;
+                document.getElementById('mCotNotes').value = c.notes || '';
+            } else {
+                document.getElementById('cotModalTitle').textContent = "📋 Nouvelle Demande de Cotation";
+                document.getElementById('editCotId').value = '';
+                document.getElementById('mCotRef').value = '';
+                document.getElementById('mCotDemandeur').value = '';
+                document.getElementById('mCotMode').value = 'Maritime FCL';
+                document.getElementById('mCotIncoterm').value = 'FOB';
+                document.getElementById('mCotFournisseur').value = '';
+                document.getElementById('mCotOrigine').value = '';
+                document.getElementById('mCotDest').value = '';
+                document.getElementById('mCotPrix').value = '';
+                document.getElementById('mCotDevise').value = 'FCFA';
+                document.getElementById('mCotTransit').value = '';
+                document.getElementById('mCotValidite').value = '';
+                document.getElementById('mCotStatut').value = 'En attente';
+                document.getElementById('mCotNotes').value = '';
+            }
         }
 
-        function updateCotationStatus(id, newStatus) {
-            const item = data.cotations.find(c => c.id === id);
-            if (item) {
-                item.statut = newStatus;
+        function closeCotationModal() { document.getElementById('cotationModal').style.display = 'none'; }
+
+        function saveCotation() {
+            const ref = document.getElementById('mCotRef').value.trim();
+            if (!ref) return alert("Veuillez renseigner la référence ou la marchandise.");
+
+            const editId = document.getElementById('editCotId').value;
+            const cotObj = {
+                id: editId ? Number(editId) : Date.now(),
+                dateCreation: editId ? data.cotations.find(c => c.id == editId).dateCreation : todayStr.split('-').reverse().join('/'),
+                ref,
+                demandeur: document.getElementById('mCotDemandeur').value.trim() || '-',
+                mode: document.getElementById('mCotMode').value,
+                incoterm: document.getElementById('mCotIncoterm').value,
+                fournisseur: document.getElementById('mCotFournisseur').value.trim() || '-',
+                origine: document.getElementById('mCotOrigine').value.trim() || '-',
+                dest: document.getElementById('mCotDest').value.trim() || '-',
+                prix: document.getElementById('mCotPrix').value,
+                devise: document.getElementById('mCotDevise').value,
+                transit: document.getElementById('mCotTransit').value.trim() || '-',
+                validite: document.getElementById('mCotValidite').value,
+                statut: document.getElementById('mCotStatut').value,
+                notes: document.getElementById('mCotNotes').value.trim()
+            };
+
+            if (editId) {
+                const index = data.cotations.findIndex(c => c.id == editId);
+                data.cotations[index] = cotObj;
+            } else {
+                data.cotations.unshift(cotObj);
+            }
+
+            saveData();
+            renderAllCotations();
+            closeCotationModal();
+        }
+
+        function quickUpdateCotStatus(id, newStatus) {
+            const c = data.cotations.find(item => item.id === id);
+            if (c) {
+                c.statut = newStatus;
                 saveData();
-                renderCotations();
+                renderAllCotations();
             }
         }
 
         function deleteCotation(id) {
+            if (!confirm("Supprimer cette demande de cotation ?")) return;
             data.cotations = data.cotations.filter(c => c.id !== id);
             saveData();
-            renderCotations();
+            renderAllCotations();
         }
 
-        function renderCotations() {
-            const tbody = document.getElementById('cotationsTableBody');
-            tbody.innerHTML = '';
-            document.getElementById('cotationCount').textContent = `${data.cotations.length} dossier(s)`;
+        function formatPrice(prix, devise) {
+            if (!prix) return '<span style="color:var(--text-muted); font-style:italic;">En attente</span>';
+            return `<span class="price-tag">${Number(prix).toLocaleString('fr-FR')} ${devise}</span>`;
+        }
 
-            data.cotations.forEach(c => {
-                let badgeClass = 'badge-attente';
-                if (c.statut === 'Reçu') badgeClass = 'badge-recu';
-                if (c.statut === 'Validé') badgeClass = 'badge-valide';
-
+        function renderAllCotations() {
+            // 1. Tableau résumé (Vue d'ensemble)
+            const ovBody = document.getElementById('overviewCotationsBody');
+            ovBody.innerHTML = '';
+            data.cotations.slice(0, 6).forEach(c => {
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td><strong>${c.ref}</strong></td>
-                    <td>${c.demandeur}</td>
+                    <td><strong>${c.ref}</strong><br><small style="color:var(--text-muted);">Dem: ${c.demandeur}</small></td>
+                    <td><span class="badge badge-mode">${c.mode}</span> <span class="badge badge-incoterm">${c.incoterm}</span></td>
                     <td>${c.fournisseur}</td>
+                    <td>${formatPrice(c.prix, c.devise)}</td>
                     <td>
-                        <select onchange="updateCotationStatus(${c.id}, this.value)" style="padding: 4px; font-size: 0.8rem;">
-                            <option value="En attente" ${c.statut === 'En attente' ? 'selected' : ''}>En attente prix</option>
-                            <option value="Reçu" ${c.statut === 'Reçu' ? 'selected' : ''}>Offre reçue</option>
-                            <option value="Validé" ${c.statut === 'Validé' ? 'selected' : ''}>Transmis / Validé</option>
+                        <select onchange="quickUpdateCotStatus(${c.id}, this.value)" style="padding:3px; font-size:0.8rem;">
+                            <option value="En attente" ${c.statut === 'En attente' ? 'selected' : ''}>⏳ En attente</option>
+                            <option value="Relance" ${c.statut === 'Relance' ? 'selected' : ''}>🔔 À relancer</option>
+                            <option value="Reçu" ${c.statut === 'Reçu' ? 'selected' : ''}>📩 Offre reçue</option>
+                            <option value="Validé" ${c.statut === 'Validé' ? 'selected' : ''}>✅ Validé</option>
                         </select>
                     </td>
-                    <td><button class="btn-danger" onclick="deleteCotation(${c.id})">Suppr.</button></td>
+                    <td><button class="btn-secondary" onclick="openCotationModal(${c.id})">Détails</button></td>
                 `;
-                tbody.appendChild(tr);
+                ovBody.appendChild(tr);
+            });
+
+            // 2. Tableau complet (Page dédiée)
+            const fullBody = document.getElementById('fullCotationsBody');
+            fullBody.innerHTML = '';
+            const search = (document.getElementById('searchCotation')?.value || '').toLowerCase();
+            const statusFilter = document.getElementById('filterStatut')?.value || 'ALL';
+
+            const filtered = data.cotations.filter(c => {
+                const matchesSearch = c.ref.toLowerCase().includes(search) || c.fournisseur.toLowerCase().includes(search) || c.demandeur.toLowerCase().includes(search) || c.origine.toLowerCase().includes(search);
+                const matchesStatus = statusFilter === 'ALL' || c.statut === statusFilter;
+                return matchesSearch && matchesStatus;
+            });
+
+            filtered.forEach(c => {
+                const valDate = c.validite ? `<br><small style="color:var(--text-muted);">Valide jusqu'au ${c.validite.split('-').reverse().join('/')}</small>` : '';
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${c.dateCreation}</td>
+                    <td><strong>${c.ref}</strong>${c.notes ? '<br><small style="color:#2563eb;">📝 Note incluse</small>' : ''}</td>
+                    <td>${c.demandeur}</td>
+                    <td><span class="badge badge-mode">${c.mode}</span> <span class="badge badge-incoterm">${c.incoterm}</span></td>
+                    <td>${c.origine} → ${c.dest}</td>
+                    <td><strong>${c.fournisseur}</strong></td>
+                    <td>${formatPrice(c.prix, c.devise)}${valDate}</td>
+                    <td>${c.transit}</td>
+                    <td>
+                        <select onchange="quickUpdateCotStatus(${c.id}, this.value)" style="padding:4px; font-size:0.82rem;">
+                            <option value="En attente" ${c.statut === 'En attente' ? 'selected' : ''}>⏳ En attente prix</option>
+                            <option value="Relance" ${c.statut === 'Relance' ? 'selected' : ''}>🔔 À relancer</option>
+                            <option value="Reçu" ${c.statut === 'Reçu' ? 'selected' : ''}>📩 Offre reçue</option>
+                            <option value="Validé" ${c.statut === 'Validé' ? 'selected' : ''}>✅ Transmis / Validé</option>
+                        </select>
+                    </td>
+                    <td style="white-space: nowrap;">
+                        <button class="btn-secondary" onclick="openCotationModal(${c.id})">Éditer / Voir</button>
+                        <button class="btn-danger" onclick="deleteCotation(${c.id})">×</button>
+                    </td>
+                `;
+                fullBody.appendChild(tr);
             });
         }
 
-        // --- MODULE 2 : TÂCHES ---
-        function addTask() {
-            const text = document.getElementById('taskInput').value.trim();
-            const date = document.getElementById('taskDate').value || todayStr;
+        // --- MODULE TÂCHES ---
+        function addTask(source) {
+            const input = document.getElementById(source === 'quick' ? 'quickTaskInput' : 'fullTaskInput');
+            const dateInput = document.getElementById('fullTaskDate');
+            const text = input.value.trim();
             if (!text) return;
 
+            const date = (source === 'full' && dateInput.value) ? dateInput.value : todayStr;
             data.tasks.push({ id: Date.now(), text, date, done: false });
             saveData();
-            renderTasks();
-            document.getElementById('taskInput').value = '';
+            renderAllTasks();
+            input.value = '';
         }
 
         function toggleTask(id) {
-            const task = data.tasks.find(t => t.id === id);
-            if (task) {
-                task.done = !task.done;
-                saveData();
-                renderTasks();
-            }
+            const t = data.tasks.find(item => item.id === id);
+            if (t) { t.done = !t.done; saveData(); renderAllTasks(); }
         }
 
         function deleteTask(id) {
             data.tasks = data.tasks.filter(t => t.id !== id);
             saveData();
-            renderTasks();
+            renderAllTasks();
         }
 
-        function renderTasks(forceOverdue = false) {
-            const list = document.getElementById('tasksList');
-            list.innerHTML = '';
+        function renderAllTasks(forceOverdue = false) {
             const eodPassed = forceOverdue || isEndOfDayReached();
+            const sorted = [...data.tasks].sort((a, b) => a.done - b.done || a.date.localeCompare(b.date));
 
-            // Trier par date puis statut
-            const sortedTasks = [...data.tasks].sort((a, b) => a.done - b.done || a.date.localeCompare(b.date));
-
-            sortedTasks.forEach(t => {
-                const isOverdue = !t.done && (t.date < todayStr || (t.date === todayStr && eodPassed));
-                const li = document.createElement('li');
-                li.className = `list-item ${t.done ? 'completed' : ''} ${isOverdue ? 'overdue' : ''}`;
-                
-                const dateLabel = t.date === todayStr ? "Aujourd'hui" : t.date.split('-').reverse().join('/');
-                
-                li.innerHTML = `
-                    <div class="task-left">
-                        <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${t.id})">
-                        <span>${t.text}</span>
-                    </div>
-                    <div style="display:flex; align-items:center; gap:8px;">
-                        <span class="task-date">${dateLabel}</span>
-                        <button class="btn-danger" onclick="deleteTask(${t.id})">×</button>
-                    </div>
-                `;
-                list.appendChild(li);
+            ['overviewTasksList', 'fullTasksList'].forEach(listId => {
+                const ul = document.getElementById(listId);
+                ul.innerHTML = '';
+                sorted.forEach(t => {
+                    const isOverdue = !t.done && (t.date < todayStr || (t.date === todayStr && eodPassed));
+                    const li = document.createElement('li');
+                    li.className = `list-item ${t.done ? 'completed' : ''} ${isOverdue ? 'overdue' : ''}`;
+                    const dateLabel = t.date === todayStr ? "Aujourd'hui" : t.date.split('-').reverse().join('/');
+                    
+                    li.innerHTML = `
+                        <div class="task-left">
+                            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${t.id})">
+                            <span>${t.text}</span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span class="task-date">${dateLabel}</span>
+                            <button class="btn-danger" onclick="deleteTask(${t.id})">×</button>
+                        </div>
+                    `;
+                    ul.appendChild(li);
+                });
             });
         }
 
-        // --- MODULE 3 : AGENDA ---
-        function addAgenda() {
-            const time = document.getElementById('agendaTime').value;
-            const title = document.getElementById('agendaTitle').value.trim();
-            if (!time || !title) return alert("Veuillez renseigner l'heure et l'objet.");
+        // --- MODULE AGENDA ---
+        function addAgenda(source) {
+            const timeEl = document.getElementById(source === 'quick' ? 'quickAgendaTime' : 'fullAgendaTime');
+            const titleEl = document.getElementById(source === 'quick' ? 'quickAgendaTitle' : 'fullAgendaTitle');
+            if (!timeEl.value || !titleEl.value.trim()) return alert("Renseignez l'heure et l'objet.");
 
-            data.agenda.push({ id: Date.now(), time, title });
+            data.agenda.push({ id: Date.now(), time: timeEl.value, title: titleEl.value.trim() });
             data.agenda.sort((a, b) => a.time.localeCompare(b.time));
             saveData();
-            renderAgenda();
-            document.getElementById('agendaTitle').value = '';
+            renderAllAgenda();
+            titleEl.value = '';
         }
 
         function deleteAgenda(id) {
             data.agenda = data.agenda.filter(a => a.id !== id);
             saveData();
-            renderAgenda();
+            renderAllAgenda();
         }
 
-        function renderAgenda() {
-            const list = document.getElementById('agendaList');
-            list.innerHTML = '';
-            data.agenda.forEach(a => {
-                const li = document.createElement('li');
-                li.className = 'list-item';
-                li.innerHTML = `
-                    <div><strong>${a.time}</strong> — ${a.title}</div>
-                    <button class="btn-danger" onclick="deleteAgenda(${a.id})">×</button>
-                `;
-                list.appendChild(li);
+        function renderAllAgenda() {
+            ['overviewAgendaList', 'fullAgendaList'].forEach(listId => {
+                const ul = document.getElementById(listId);
+                ul.innerHTML = '';
+                data.agenda.forEach(a => {
+                    const li = document.createElement('li');
+                    li.className = 'list-item';
+                    li.innerHTML = `
+                        <div><strong>${a.time}</strong> — ${a.title}</div>
+                        <button class="btn-danger" onclick="deleteAgenda(${a.id})">×</button>
+                    `;
+                    ul.appendChild(li);
+                });
             });
         }
 
-        // --- MODULES 4 & 5 : NOTES & BILAN ---
+        // --- NOTES & BILAN ---
         function saveTextData() {
             data.notes = document.getElementById('quickNotes').value;
             data.summary = document.getElementById('dailySummary').value;
             saveData();
-            
             document.getElementById('notesStatus').textContent = 'Sauvegardé ✓';
             document.getElementById('summaryStatus').textContent = 'Sauvegardé ✓';
             setTimeout(() => {
@@ -534,18 +878,17 @@
             }, 1500);
         }
 
-        // --- DÉMARRAGE ---
+        // --- LANCEMENT ---
         document.getElementById('quickNotes').value = data.notes || '';
         document.getElementById('dailySummary').value = data.summary || '';
-        
         checkShiftOnLoad();
-        renderCotations();
-        renderTasks();
-        renderAgenda();
+        renderAllCotations();
+        renderAllTasks();
+        renderAllAgenda();
+        updateNavCounters();
 
-        // Vérification automatique toutes les minutes pour l'alerte de fin de journée
         setInterval(() => {
-            renderTasks();
+            renderAllTasks();
             triggerEndOfDayCheck(false);
         }, 60000);
     </script>
