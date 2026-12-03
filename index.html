@@ -3,35 +3,49 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cockpit Supply Chain Pro</title>
+    <title>Cockpit Opérationnel Supply Chain & LogiQuote</title>
+    <!-- html2pdf.js pour le téléchargement PDF direct -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- Icônes FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Polices pour les différentes ambiances -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    
     <style>
-        /* --- THÈME 1 : PROFESSIONNEL (Défaut) --- */
+        /* --- THÈME 1 : PROFESSIONNEL (Défaut - SAP / ERP) --- */
         :root {
             --primary: #0f172a;
+            --primary-grad: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
             --primary-text: #ffffff;
             --primary-accent: #2563eb;
-            --bg: #f1f5f9;
+            --bg: #eef2f6;
+            --bg-pattern: radial-gradient(#cbd5e1 1px, transparent 1px);
+            --bg-size: 20px 20px;
             --card: #ffffff;
             --text: #1e293b;
             --text-muted: #64748b;
-            --border: #e2e8f0;
-            --danger: #ef4444;
+            --border: #cbd5e1;
+            --danger: #dc2626;
             --danger-bg: #fef2f2;
-            --success: #10b981;
+            --success: #059669;
             --radius-card: 10px;
             --radius-btn: 6px;
-            --font-main: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            --shadow-card: 0 1px 3px rgba(0,0,0,0.05);
-            --tab-inactive-bg: rgba(255,255,255,0.08);
+            --font-main: 'Plus Jakarta Sans', system-ui, sans-serif;
+            --shadow-card: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+            --card-top-border: 4px solid #2563eb;
+            --tab-inactive-bg: rgba(255,255,255,0.12);
             --tab-inactive-text: #cbd5e1;
         }
 
         /* --- THÈME 2 : ÉPURÉ (Minimaliste & Zen) --- */
         [data-theme="epure"] {
             --primary: #ffffff;
+            --primary-grad: #ffffff;
             --primary-text: #18181b;
             --primary-accent: #18181b;
             --bg: #fafafa;
+            --bg-pattern: none;
+            --bg-size: auto;
             --card: #ffffff;
             --text: #27272a;
             --text-muted: #71717a;
@@ -39,66 +53,85 @@
             --danger: #dc2626;
             --danger-bg: #fef2f2;
             --success: #16a34a;
-            --radius-card: 4px;
-            --radius-btn: 4px;
-            --font-main: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --radius-card: 2px;
+            --radius-btn: 2px;
+            --font-main: 'Plus Jakarta Sans', sans-serif;
             --shadow-card: none;
+            --card-top-border: 1px solid #e4e4e7;
             --tab-inactive-bg: #f4f4f5;
             --tab-inactive-text: #71717a;
         }
 
-        /* --- THÈME 3 : DOUX (Pastel & Apaisant) --- */
+        /* --- THÈME 3 : DOUX (Lin, Sauge & Terracotta) --- */
         [data-theme="doux"] {
-            --primary: #475569;
-            --primary-text: #fdf8f6;
-            --primary-accent: #0d9488;
-            --bg: #f7f4f0;
-            --card: #fffdfa;
-            --text: #334155;
-            --text-muted: #78716c;
-            --border: #e7e2da;
-            --danger: #e11d48;
-            --danger-bg: #fff1f2;
-            --success: #059669;
-            --radius-card: 16px;
-            --radius-btn: 10px;
-            --font-main: 'Segoe UI', system-ui, sans-serif;
-            --shadow-card: 0 4px 12px rgba(120, 113, 108, 0.06);
-            --tab-inactive-bg: rgba(255,255,255,0.12);
-            --tab-inactive-text: #e2e8f0;
+            --primary: #3f4e4f;
+            --primary-grad: linear-gradient(135deg, #3f4e4f 0%, #526d6e 100%);
+            --primary-text: #fbf9f5;
+            --primary-accent: #c87d55;
+            --bg: #f5efe6;
+            --bg-pattern: radial-gradient(#dfd3c3 1.2px, transparent 1.2px);
+            --bg-size: 24px 24px;
+            --card: #fffdf9;
+            --text: #3d3b38;
+            --text-muted: #7c766e;
+            --border: #e5dccf;
+            --danger: #d9534f;
+            --danger-bg: #fdf2f2;
+            --success: #5c8d76;
+            --radius-card: 18px;
+            --radius-btn: 12px;
+            --font-main: 'Quicksand', sans-serif;
+            --shadow-card: 0 8px 20px rgba(139, 126, 108, 0.08);
+            --card-top-border: 4px solid #c87d55;
+            --tab-inactive-bg: rgba(255,255,255,0.14);
+            --tab-inactive-text: #e8e2d9;
         }
 
-        /* --- THÈME 4 : FUN & BUBBLY (Coloré & Arrondi) --- */
+        /* --- THÈME 4 : FUN & BUBBLY (Pop, Acidulé & Rond) --- */
         [data-theme="fun"] {
-            --primary: #6d28d9;
+            --primary: #7c3aed;
+            --primary-grad: linear-gradient(135deg, #7c3aed 0%, #ec4899 55%, #f59e0b 100%);
             --primary-text: #ffffff;
             --primary-accent: #ec4899;
-            --bg: #fdf4ff;
+            --bg: #fdf2f8;
+            --bg-pattern: radial-gradient(#f9a8d4 1.5px, transparent 1.5px), radial-gradient(#c4b5fd 1.5px, #fdf2f8 1.5px);
+            --bg-size: 32px 32px;
             --card: #ffffff;
             --text: #3b0764;
             --text-muted: #86198f;
-            --border: #f3e8ff;
+            --border: #e9d5ff;
             --danger: #f43f5e;
             --danger-bg: #ffe4e6;
             --success: #10b981;
-            --radius-card: 22px;
+            --radius-card: 26px;
             --radius-btn: 999px;
-            --font-main: 'Trebuchet MS', 'Comic Sans MS', 'Segoe UI', sans-serif;
-            --shadow-card: 0 6px 16px rgba(109, 40, 217, 0.08);
-            --tab-inactive-bg: rgba(255,255,255,0.15);
-            --tab-inactive-text: #f3e8ff;
+            --font-main: 'Fredoka', sans-serif;
+            --shadow-card: 0 8px 0px #e9d5ff, 0 12px 20px rgba(124, 58, 237, 0.12);
+            --card-top-border: 3px solid #c084fc;
+            --tab-inactive-bg: rgba(255,255,255,0.22);
+            --tab-inactive-text: #ffffff;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-main); transition: background-color 0.25s, color 0.25s, border-radius 0.25s, border-color 0.25s; }
-        body { background-color: var(--bg); color: var(--text); line-height: 1.5; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-main); transition: background-color 0.2s, color 0.2s, border-radius 0.2s; }
+        body {
+            background-color: var(--bg);
+            background-image: var(--bg-pattern);
+            background-size: var(--bg-size);
+            color: var(--text);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
 
-        /* Barre supérieure et Navigation */
+        /* Barre supérieure */
         .top-bar {
-            background: var(--primary);
+            background: var(--primary-grad);
             color: var(--primary-text);
-            padding: 15px 30px 0 30px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+            padding: 16px 30px 0 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
             border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 50;
         }
         .header-main {
             display: flex;
@@ -108,7 +141,7 @@
             flex-wrap: wrap;
             gap: 15px;
         }
-        .header-main h1 { font-size: 1.35rem; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+        .header-main h1 { font-size: 1.4rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
         .header-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
         
         .shift-info, .theme-box {
@@ -119,54 +152,85 @@
             padding: 6px 14px;
             border-radius: var(--radius-btn);
             font-size: 0.85rem;
-            border: 1px solid rgba(128,128,128,0.15);
+            font-weight: 500;
+            border: 1px solid rgba(255,255,255,0.2);
         }
         .theme-box select {
             background: var(--card);
             color: var(--text);
             border: 1px solid var(--border);
-            padding: 3px 8px;
+            padding: 3px 10px;
             border-radius: var(--radius-btn);
-            font-size: 0.82rem;
+            font-size: 0.85rem;
+            font-weight: 600;
             cursor: pointer;
         }
         
-        /* Onglets de navigation */
-        .nav-tabs { display: flex; gap: 6px; overflow-x: auto; }
+        /* Onglets */
+        .nav-tabs { display: flex; gap: 8px; overflow-x: auto; }
         .nav-tab {
             background: var(--tab-inactive-bg);
             color: var(--tab-inactive-text);
             border: none;
             padding: 10px 20px;
-            border-radius: 10px 10px 0 0;
+            border-radius: 14px 14px 0 0;
             cursor: pointer;
             font-size: 0.9rem;
-            font-weight: 500;
+            font-weight: 600;
             display: flex;
             align-items: center;
             gap: 8px;
         }
-        .nav-tab:hover { opacity: 0.9; }
+        .nav-tab:hover { transform: translateY(-2px); }
         .nav-tab.active {
             background: var(--bg);
             color: var(--text);
-            font-weight: 600;
+            box-shadow: 0 -2px 8px rgba(0,0,0,0.05);
         }
 
-        /* Conteneur principal */
-        .container { max-width: 1440px; margin: 0 auto; padding: 25px; }
-        .page-view { display: none; animation: fadeIn 0.2s ease-in-out; }
+        /* Conteneur & KPIs */
+        .container { max-width: 1440px; margin: 0 auto; padding: 24px; }
+        .page-view { display: none; animation: fadeIn 0.2s ease-out; }
         .page-view.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* Grille Dashboard */
+        .kpi-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+        .kpi-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: var(--shadow-card);
+        }
+        .kpi-icon {
+            width: 46px; height: 46px;
+            border-radius: var(--radius-btn);
+            background: var(--bg);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem;
+            color: var(--primary-accent);
+            border: 1px solid var(--border);
+        }
+        .kpi-info span { display: block; font-size: 0.78rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+        .kpi-info strong { font-size: 1.4rem; color: var(--text); font-weight: 700; }
+
+        /* Grille */
         .dashboard-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
         .card {
             background: var(--card);
             border-radius: var(--radius-card);
-            padding: 20px;
+            padding: 22px;
             box-shadow: var(--shadow-card);
             border: 1px solid var(--border);
+            border-top: var(--card-top-border);
             display: flex;
             flex-direction: column;
         }
@@ -174,21 +238,23 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 15px;
-            padding-bottom: 10px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
             border-bottom: 2px solid var(--bg);
             flex-wrap: wrap;
             gap: 10px;
         }
-        .card-header h2 { font-size: 1.1rem; color: var(--text); display: flex; align-items: center; gap: 8px; }
+        .card-header h2 { font-size: 1.1rem; color: var(--text); font-weight: 700; display: flex; align-items: center; gap: 8px; }
 
         .col-8 { grid-column: span 8; }
-        .col-4 { grid-column: span 4; }
+        .col-7 { grid-column: span 7; }
         .col-6 { grid-column: span 6; }
+        .col-5 { grid-column: span 5; }
+        .col-4 { grid-column: span 4; }
         .col-12 { grid-column: span 12; }
 
         @media (max-width: 1024px) {
-            .col-8, .col-4, .col-6 { grid-column: span 12; }
+            .col-8, .col-7, .col-6, .col-5, .col-4 { grid-column: span 12; }
         }
 
         /* Boutons */
@@ -197,60 +263,83 @@
             background: var(--primary-accent);
             color: white;
             border: none;
-            padding: 8px 16px;
+            padding: 9px 16px;
             border-radius: var(--radius-btn);
-            font-weight: 500;
-            font-size: 0.9rem;
+            font-weight: 600;
+            font-size: 0.88rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
         }
-        .btn-primary:hover { filter: brightness(1.1); }
+        .btn-primary:hover { filter: brightness(1.08); }
         .btn-secondary {
             background: var(--card);
             color: var(--text);
             border: 1px solid var(--border);
-            padding: 6px 12px;
+            padding: 7px 13px;
             border-radius: var(--radius-btn);
-            font-size: 0.85rem;
-            font-weight: 500;
+            font-size: 0.84rem;
+            font-weight: 600;
         }
         .btn-secondary:hover { background: var(--bg); }
-        .btn-outline-light { background: transparent; border: 1px solid currentColor; color: inherit; padding: 3px 9px; border-radius: var(--radius-btn); font-size: 0.8rem; opacity: 0.85; }
-        .btn-outline-light:hover { opacity: 1; }
-        .btn-danger { background: var(--danger); color: white; border: none; padding: 5px 9px; border-radius: var(--radius-btn); font-size: 0.8rem; }
+        .btn-pdf {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 7px 13px;
+            border-radius: var(--radius-btn);
+            font-size: 0.84rem;
+            font-weight: 600;
+        }
+        .btn-pdf:hover { background: #b91c1c; }
+        .btn-outline-light { background: transparent; border: 1px solid currentColor; color: inherit; padding: 3px 9px; border-radius: var(--radius-btn); font-size: 0.8rem; }
+        .btn-danger { background: var(--danger); color: white; border: none; padding: 5px 9px; border-radius: var(--radius-btn); font-size: 0.8rem; font-weight: 600; }
 
         /* Formulaires */
         .form-row { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; }
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 12px;
-            margin-bottom: 15px;
-        }
-        .field-group { display: flex; flex-direction: column; gap: 4px; }
-        .field-group label { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+        .form-section-title { font-size: 0.85rem; font-weight: 700; color: var(--primary-accent); text-transform: uppercase; letter-spacing: 0.04em; margin: 18px 0 12px 0; border-bottom: 1px solid var(--border); padding-bottom: 5px; }
+        .form-grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+        .form-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+        .field-group { display: flex; flex-direction: column; gap: 5px; }
+        .field-group label { font-size: 0.8rem; font-weight: 600; color: var(--text); }
         
-        input, select, textarea {
-            padding: 8px 12px;
+        input[type="text"], input[type="number"], input[type="date"], input[type="time"], select, textarea {
+            padding: 9px 12px;
             border: 1px solid var(--border);
             border-radius: var(--radius-btn);
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             outline: none;
             background: var(--card);
             color: var(--text);
+            width: 100%;
         }
-        input:focus, select:focus, textarea:focus { border-color: var(--primary-accent); }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary-accent); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
         .flex-1 { flex: 1; min-width: 140px; }
 
+        .services-box {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 10px;
+            background: var(--bg);
+            padding: 14px;
+            border-radius: var(--radius-btn);
+            border: 1px solid var(--border);
+            margin-top: 8px;
+        }
+        .service-chk { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; cursor: pointer; }
+        .sub-box { background: var(--bg); padding: 14px; border-radius: var(--radius-btn); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+
         /* Tableaux */
-        table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
         th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); }
-        th { background: var(--bg); color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+        th { background: var(--bg); color: var(--text-muted); font-weight: 700; white-space: nowrap; font-size: 0.78rem; text-transform: uppercase; }
         tr:hover td { background: var(--bg); }
 
-        /* Badges */
-        .badge { padding: 3px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; display: inline-block; }
-        .badge-mode { background: #e0e7ff; color: #3730a3; }
-        .badge-incoterm { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
-        .price-tag { font-weight: 700; color: var(--primary-accent); }
+        /* Badges Statuts LogiQuote */
+        .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; display: inline-block; white-space: nowrap; }
+        .badge-attente { background-color: #fef3c7; color: #b45309; border: 1px solid #f59e0b; }
+        .badge-offre { background-color: #e0f2fe; color: #0369a1; border: 1px solid #0ea5e9; }
+        .badge-valide { background-color: #dcfce7; color: #15803d; border: 1px solid #22c55e; }
+        .badge-rejete { background-color: #fee2e2; color: #b91c1c; border: 1px solid #ef4444; }
+        .badge-info { background-color: #f3e8ff; color: #7e22ce; border: 1px solid #a855f7; }
 
         /* Listes (Tâches & Agenda) */
         .item-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
@@ -258,42 +347,67 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 10px 12px;
+            padding: 10px 14px;
             background: var(--bg);
             border-radius: var(--radius-btn);
             border: 1px solid var(--border);
-            border-left: 4px solid var(--primary-accent);
+            border-left: 5px solid var(--primary-accent);
         }
         .list-item.completed { opacity: 0.6; text-decoration: line-through; border-left-color: var(--success); }
-        .list-item.overdue {
-            background-color: var(--danger-bg);
-            border-color: var(--danger);
-            border-left-width: 5px;
-            color: #991b1b;
-            font-weight: 500;
-        }
+        .list-item.overdue { background-color: var(--danger-bg); border-color: var(--danger); color: #991b1b; font-weight: 600; }
         .task-left { display: flex; align-items: center; gap: 10px; }
-        .task-date { font-size: 0.75rem; color: var(--text-muted); background: var(--card); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border); }
+        .task-date { font-size: 0.75rem; color: var(--text-muted); background: var(--card); padding: 2px 8px; border-radius: var(--radius-btn); border: 1px solid var(--border); font-weight: 600; }
 
-        /* Notes & Bilan */
-        textarea { width: 100%; resize: vertical; min-height: 110px; border-radius: var(--radius-card); }
-        .save-status { font-size: 0.8rem; color: var(--success); margin-top: 4px; text-align: right; height: 18px; }
+        textarea.notes-area { min-height: 110px; border-radius: var(--radius-card); resize: vertical; }
+        .save-status { font-size: 0.8rem; color: var(--success); margin-top: 4px; text-align: right; height: 18px; font-weight: 600; }
 
         /* Modales */
         .modal-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(3px);
             display: none; justify-content: center; align-items: center; z-index: 1000;
             padding: 15px;
         }
-        .modal {
-            background: var(--card); color: var(--text); padding: 25px; border-radius: var(--radius-card); width: 100%; max-width: 650px;
-            max-height: 90vh; overflow-y: auto;
-            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
+        .modal { background: var(--card); color: var(--text); padding: 24px; border-radius: var(--radius-card); width: 100%; max-width: 440px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
+        .modal h3 { margin-bottom: 12px; font-size: 1.2rem; border-bottom: 2px solid var(--bg); padding-bottom: 8px; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+
+        /* --- FEUILLE DE COTATION PDF (LogiQuote Style) --- */
+        #pdf-template {
+            background: #ffffff !important;
+            color: #1e293b !important;
+            padding: 32px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-family: 'Plus Jakarta Sans', Arial, sans-serif !important;
         }
-        .modal-sm { max-width: 440px; }
-        .modal h3 { color: var(--text); margin-bottom: 15px; font-size: 1.2rem; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
-        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; border-top: 1px solid var(--border); padding-top: 15px; }
+        .pdf-banner {
+            background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 100%);
+            color: #ffffff;
+            padding: 20px 24px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .pdf-grid-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 18px;
+            font-size: 0.84rem;
+        }
+        .pdf-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 12px 14px;
+            border-radius: 6px;
+        }
+        .pdf-box h4 { font-size: 0.75rem; text-transform: uppercase; color: #1e3a8a; margin-bottom: 6px; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; }
+        .pdf-table th { background: #0f172a !important; color: #ffffff !important; font-size: 0.78rem; padding: 9px; }
+        .pdf-table td { border: 1px solid #cbd5e1; padding: 8px 10px; font-size: 0.84rem; background: #ffffff !important; color: #1e293b !important; }
     </style>
 </head>
 <body>
@@ -301,8 +415,8 @@
     <div class="top-bar">
         <div class="header-main">
             <div>
-                <h1>📦 Cockpit Opérationnel Supply Chain</h1>
-                <small id="currentDateDisplay" style="opacity: 0.75;"></small>
+                <h1><i class="fa-solid fa-boxes-stacked"></i> Cockpit Opérationnel Supply Chain</h1>
+                <small id="currentDateDisplay" style="opacity: 0.85;"></small>
             </div>
             <div class="header-controls">
                 <div class="theme-box">
@@ -321,33 +435,77 @@
             </div>
         </div>
         <div class="nav-tabs">
-            <button class="nav-tab active" onclick="switchTab('overview', this)">🏠 Vue d'ensemble</button>
-            <button class="nav-tab" onclick="switchTab('cotations-page', this)">📋 Demandes de Cotations (<span id="navCotCount">0</span>)</button>
-            <button class="nav-tab" onclick="switchTab('tasks-page', this)">✅ Tâches & Agenda (<span id="navTaskCount">0</span>)</button>
+            <button class="nav-tab active" id="tab-overview" onclick="switchTab('overview')">
+                <i class="fa-solid fa-gauge-high"></i> Vue d'ensemble
+            </button>
+            <button class="nav-tab" id="tab-cotations" onclick="switchTab('cotations-page')">
+                <i class="fa-solid fa-table-list"></i> Demandes de Cotations (<span id="navCotCount">0</span>)
+            </button>
+            <button class="nav-tab" id="tab-create-cot" onclick="openCreateCotationPage()">
+                <i class="fa-solid fa-plus-circle"></i> Nouvelle Cotation (ME41)
+            </button>
+            <button class="nav-tab" id="tab-tasks" onclick="switchTab('tasks-page')">
+                <i class="fa-solid fa-list-check"></i> Tâches & Agenda (<span id="navTaskCount">0</span>)
+            </button>
         </div>
     </div>
 
     <div class="container">
 
+        <!-- ========================================================== -->
+        <!-- VUE 1 : VUE D'ENSEMBLE (COCKPIT OPÉRATIONNEL DU JOUR)      -->
+        <!-- ========================================================== -->
         <div id="overview" class="page-view active">
+            
+            <div class="kpi-strip">
+                <div class="kpi-box">
+                    <div class="kpi-icon"><i class="fa-solid fa-folder-open"></i></div>
+                    <div class="kpi-info">
+                        <span>Total Cotations</span>
+                        <strong id="kpiTotalCot">0</strong>
+                    </div>
+                </div>
+                <div class="kpi-box">
+                    <div class="kpi-icon" style="color: #d97706;"><i class="fa-solid fa-clock"></i></div>
+                    <div class="kpi-info">
+                        <span>En Attente Cotation</span>
+                        <strong id="kpiCotPending">0</strong>
+                    </div>
+                </div>
+                <div class="kpi-box">
+                    <div class="kpi-icon" style="color: #0284c7;"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                    <div class="kpi-info">
+                        <span>Offres Prêtes / Validées</span>
+                        <strong id="kpiCotReady">0</strong>
+                    </div>
+                </div>
+                <div class="kpi-box">
+                    <div class="kpi-icon" style="color: #059669;"><i class="fa-solid fa-bullseye"></i></div>
+                    <div class="kpi-info">
+                        <span>Tâches Restantes</span>
+                        <strong id="kpiTasksLeft">0</strong>
+                    </div>
+                </div>
+            </div>
+
             <div class="dashboard-grid">
-                
+                <!-- Cotations en cours (Aperçu) -->
                 <div class="card col-8">
                     <div class="card-header">
-                        <h2>📋 Demandes de cotations en cours</h2>
+                        <h2><i class="fa-solid fa-ship" style="color: var(--primary-accent);"></i> Demandes de cotations en cours</h2>
                         <div style="display: flex; gap: 8px;">
-                            <button class="btn-primary" onclick="openCotationModal()">+ Nouvelle cotation</button>
-                            <button class="btn-secondary" onclick="switchTab('cotations-page', document.querySelectorAll('.nav-tab')[1])">Agrandir ↗</button>
+                            <button class="btn-primary" onclick="openCreateCotationPage()">+ Nouvelle cotation</button>
+                            <button class="btn-secondary" onclick="switchTab('cotations-page')">Tout voir / Agrandir ↗</button>
                         </div>
                     </div>
                     <div style="overflow-x: auto;">
                         <table>
                             <thead>
                                 <tr>
-                                    <th>Réf / Marchandise</th>
-                                    <th>Mode / Incoterm</th>
-                                    <th>Transitaire</th>
-                                    <th>Prix</th>
+                                    <th>N° RFQ / Client</th>
+                                    <th>Demandeur</th>
+                                    <th>Nature / Trajet</th>
+                                    <th>Offre Cotée</th>
                                     <th>Statut</th>
                                     <th>Action</th>
                                 </tr>
@@ -357,63 +515,70 @@
                     </div>
                 </div>
 
+                <!-- Tâches du jour -->
                 <div class="card col-4">
                     <div class="card-header">
-                        <h2>✅ Tâches du jour</h2>
-                        <button class="btn-secondary" onclick="switchTab('tasks-page', document.querySelectorAll('.nav-tab')[2])">Agrandir ↗</button>
+                        <h2><i class="fa-solid fa-check-double" style="color: var(--success);"></i> Tâches à accomplir</h2>
+                        <button class="btn-secondary" onclick="switchTab('tasks-page')">Agrandir ↗</button>
                     </div>
                     <div class="form-row">
-                        <input type="text" id="quickTaskInput" class="flex-1" placeholder="Ajouter une tâche..." onkeypress="if(event.key==='Enter') addTask('quick')">
+                        <input type="text" id="quickTaskInput" class="flex-1" placeholder="Nouvelle tâche du jour..." onkeypress="if(event.key==='Enter') addTask('quick')">
                         <button class="btn-primary" onclick="addTask('quick')">+</button>
                     </div>
-                    <ul class="item-list" id="overviewTasksList" style="max-height: 260px; overflow-y: auto;"></ul>
+                    <ul class="item-list" id="overviewTasksList" style="max-height: 270px; overflow-y: auto;"></ul>
                 </div>
 
+                <!-- Agenda -->
                 <div class="card col-6">
                     <div class="card-header">
-                        <h2>📅 Agenda & Réunions</h2>
+                        <h2><i class="fa-regular fa-calendar-check" style="color: var(--primary-accent);"></i> Agenda & Réunions</h2>
                     </div>
                     <div class="form-row">
-                        <input type="time" id="quickAgendaTime">
-                        <input type="text" id="quickAgendaTitle" class="flex-1" placeholder="Réunion, point transport..." onkeypress="if(event.key==='Enter') addAgenda('quick')">
+                        <input type="time" id="quickAgendaTime" style="width: 120px;">
+                        <input type="text" id="quickAgendaTitle" class="flex-1" placeholder="Point transit, réunion équipe, relance..." onkeypress="if(event.key==='Enter') addAgenda('quick')">
                         <button class="btn-primary" onclick="addAgenda('quick')">+</button>
                     </div>
                     <ul class="item-list" id="overviewAgendaList" style="max-height: 220px; overflow-y: auto;"></ul>
                 </div>
 
+                <!-- Bloc-notes -->
                 <div class="card col-6">
                     <div class="card-header">
-                        <h2>📝 Bloc-notes rapide</h2>
+                        <h2><i class="fa-regular fa-note-sticky" style="color: #d97706;"></i> Bloc-notes rapide</h2>
                     </div>
-                    <textarea id="quickNotes" placeholder="Numéros BL/AWB, contacts urgents, mémos..." oninput="saveTextData()"></textarea>
+                    <textarea id="quickNotes" class="notes-area" placeholder="N° BL / LTA, contacts transitaires, mémos rapides..." oninput="saveTextData()"></textarea>
                     <div class="save-status" id="notesStatus"></div>
                 </div>
 
+                <!-- Bilan -->
                 <div class="card col-12">
                     <div class="card-header">
-                        <h2>📊 Bilan de la journée</h2>
+                        <h2><i class="fa-solid fa-chart-line" style="color: var(--primary-accent);"></i> Bilan de la journée</h2>
                     </div>
-                    <textarea id="dailySummary" style="min-height: 85px;" placeholder="Dossiers clôturés, alertes retards, priorités pour demain matin..." oninput="saveTextData()"></textarea>
+                    <textarea id="dailySummary" class="notes-area" style="min-height: 85px;" placeholder="Cotations transmises, blocages douane résolus, points à reprendre demain matin..." oninput="saveTextData()"></textarea>
                     <div class="save-status" id="summaryStatus"></div>
                 </div>
-
             </div>
         </div>
 
+        <!-- ========================================================== -->
+        <!-- VUE 2 : TABLEAU COMPLET DES COTATIONS (ME4M)               -->
+        <!-- ========================================================== -->
         <div id="cotations-page" class="page-view">
             <div class="card">
                 <div class="card-header">
-                    <h2>📋 Gestion Complète des Demandes de Cotations</h2>
+                    <h2><i class="fa-solid fa-table-list" style="color: var(--primary-accent);"></i> Suivi des Demandes de Cotations (ME4M)</h2>
                     <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-                        <input type="text" id="searchCotation" placeholder="🔍 Filtrer (réf, transitaire, demandeur)..." oninput="renderAllCotations()" style="width: 260px;">
-                        <select id="filterStatut" onchange="renderAllCotations()">
+                        <input type="text" id="searchCotation" oninput="renderAllCotations()" placeholder="🔍 Rechercher N° RFQ, Client, Demandeur, Trajet..." style="width: 280px;">
+                        <select id="filterStatut" onchange="renderAllCotations()" style="width: 210px;">
                             <option value="ALL">Tous les statuts</option>
-                            <option value="En attente">En attente prix</option>
-                            <option value="Reçu">Offre reçue</option>
-                            <option value="Validé">Transmis / Validé</option>
-                            <option value="Relance">À relancer</option>
+                            <option value="EN ATTENTE COTATION">En attente cotation</option>
+                            <option value="OFFRE SOUMISE">Offre soumise (Devis prêt)</option>
+                            <option value="INFOS COMPLÉMENTAIRES">Infos complémentaires</option>
+                            <option value="VALIDÉ">Validé / En suivi</option>
+                            <option value="REJETÉ">Rejeté</option>
                         </select>
-                        <button class="btn-primary" onclick="openCotationModal()">+ Nouvelle demande de cotation</button>
+                        <button class="btn-primary" onclick="openCreateCotationPage()">+ Nouvelle Demande (ME41)</button>
                     </div>
                 </div>
 
@@ -421,16 +586,15 @@
                     <table>
                         <thead>
                             <tr>
-                                <th>Date</th>
-                                <th>Dossier / Marchandise</th>
-                                <th>Demandeur</th>
-                                <th>Transport & Incoterm</th>
-                                <th>Trajet (Origine → Dest.)</th>
-                                <th>Transitaire / Fournisseur</th>
-                                <th>Prix & Validité</th>
-                                <th>Transit Time</th>
+                                <th>N° RFQ / Date</th>
                                 <th>Statut</th>
-                                <th>Actions</th>
+                                <th>Demandeur</th>
+                                <th>Client Final</th>
+                                <th>Nature / Incoterm</th>
+                                <th>Origine ➔ Destination</th>
+                                <th>Marchandise & Poids</th>
+                                <th>Montant Offre</th>
+                                <th style="text-align: right;">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="fullCotationsBody"></tbody>
@@ -439,28 +603,370 @@
             </div>
         </div>
 
+        <!-- ========================================================== -->
+        <!-- VUE 3 : CRÉATION DE DEMANDE DE COTATION (ME41)             -->
+        <!-- ========================================================== -->
+        <div id="create-cot-page" class="page-view">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2><i class="fa-solid fa-file-circle-plus" style="color: var(--primary-accent);"></i> Nouvelle Demande de Cotation Logistique (ME41)</h2>
+                        <small style="color: var(--text-muted);">Renseignez les spécifications complètes de la demande reçue</small>
+                    </div>
+                    <button class="btn-secondary" onclick="switchTab('cotations-page')">
+                        <i class="fa-solid fa-arrow-left"></i> Retour au tableau
+                    </button>
+                </div>
+
+                <form id="rfq-form" onsubmit="saveNewRFQ(event)">
+                    <!-- Bloc 1 -->
+                    <div class="form-section-title">1. Identification & Nature de la demande</div>
+                    <div class="form-grid-4">
+                        <div class="field-group">
+                            <label>Demandeur (Collègue / Équipe) *</label>
+                            <input type="text" id="f_demandeur" required placeholder="Ex: Sidy, Max, Racine...">
+                        </div>
+                        <div class="field-group">
+                            <label>Nom du Client Final *</label>
+                            <input type="text" id="f_client" required placeholder="Ex: Global Industry Senegal">
+                        </div>
+                        <div class="field-group">
+                            <label>Nature de la demande *</label>
+                            <select id="f_nature" onchange="toggleIncoterm()" required>
+                                <option value="Fret + Dédouanement">Fret + Dédouanement</option>
+                                <option value="Fret uniquement">Demande de Fret uniquement</option>
+                                <option value="Dédouanement uniquement">Dédouanement uniquement</option>
+                            </select>
+                        </div>
+                        <div class="field-group" id="incoterm_wrapper">
+                            <label>Incoterm *</label>
+                            <select id="f_incoterm">
+                                <option value="EXW">EXW (Ex Works)</option>
+                                <option value="FCA">FCA (Free Carrier)</option>
+                                <option value="FOB">FOB (Free On Board)</option>
+                                <option value="CFR">CFR (Cost and Freight)</option>
+                                <option value="CIF">CIF (Cost, Insurance & Freight)</option>
+                                <option value="DAP">DAP (Delivered At Place)</option>
+                                <option value="DDP">DDP (Delivered Duty Paid)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="field-group" style="margin-top: 14px;">
+                        <label>Services inclus dans la demande :</label>
+                        <div class="services-box">
+                            <label class="service-chk"><input type="checkbox" name="services" value="Enlèvement / Ramassage"> Enlèvement / Ramassage</label>
+                            <label class="service-chk"><input type="checkbox" name="services" value="Fret International" checked> Fret International</label>
+                            <label class="service-chk"><input type="checkbox" name="services" value="Douane Export (Départ)"> Douane Export (Départ)</label>
+                            <label class="service-chk"><input type="checkbox" id="chk_douane_arrivee" onchange="checkFactureObligatoire()" name="services" value="Douane Import (Arrivée)"> <strong>Douane Import (Arrivée)</strong></label>
+                            <label class="service-chk"><input type="checkbox" name="services" value="Assurance Transport"> Assurance Transport</label>
+                            <label class="service-chk"><input type="checkbox" name="services" value="Livraison Finale"> Livraison Finale</label>
+                        </div>
+                    </div>
+
+                    <!-- Bloc 2 -->
+                    <div class="form-section-title">2. Origine, Destination & Mode de transport</div>
+                    <div class="form-grid-2">
+                        <div class="sub-box">
+                            <strong style="font-size: 0.82rem; color: var(--primary-accent);"><i class="fa-solid fa-location-dot"></i> ORIGINE / ENLÈVEMENT</strong>
+                            <div class="field-group">
+                                <label>Ville / Port / Aéroport de départ *</label>
+                                <input type="text" id="f_ville_depart" required placeholder="Ex: Paris CDG, Port du Havre, Xiamen...">
+                            </div>
+                            <div class="field-group">
+                                <label>Adresse précise d'enlèvement *</label>
+                                <textarea id="f_adresse_origine" rows="2" required placeholder="Adresse complète, CP, contact..."></textarea>
+                            </div>
+                        </div>
+
+                        <div class="sub-box">
+                            <strong style="font-size: 0.82rem; color: var(--success);"><i class="fa-solid fa-flag-checkered"></i> DESTINATION / LIVRAISON</strong>
+                            <div class="field-group">
+                                <label>Ville / Port / Aéroport d'arrivée *</label>
+                                <input type="text" id="f_ville_arrivee" required placeholder="Ex: Dakar Port, AIBD Diass...">
+                            </div>
+                            <div class="field-group">
+                                <label>Adresse précise de destination *</label>
+                                <textarea id="f_adresse_destination" rows="2" required placeholder="Adresse complète de livraison finale..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2" style="margin-top: 12px;">
+                        <div class="field-group">
+                            <label>Mode de Transport *</label>
+                            <select id="f_mode">
+                                <option value="AVION">Aérien (Avion)</option>
+                                <option value="BATEAU">Maritime (Bateau)</option>
+                                <option value="ROUTE">Routier / Express</option>
+                                <option value="DOUANE SEULE">Sans fret (Dédouanement direct)</option>
+                            </select>
+                        </div>
+                        <div class="field-group">
+                            <label>Type d'expédition (Groupage / Complet)</label>
+                            <select id="f_groupage">
+                                <option value="GROUPAGE">Groupage (LCL / Consolidé)</option>
+                                <option value="HORS GROUPAGE">Hors Groupage (FCL / Complet / Direct)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Bloc 3 -->
+                    <div class="form-section-title">3. Marchandise & Colisage</div>
+                    <div class="form-grid-4">
+                        <div class="field-group" style="grid-column: span 2;">
+                            <label>Désignation de la marchandise *</label>
+                            <input type="text" id="f_marchandise" required placeholder="Ex: Pièces détachées mécaniques, Matériel informatique...">
+                        </div>
+                        <div class="field-group">
+                            <label>Valeur Marchandise *</label>
+                            <div style="display: flex; gap: 5px;">
+                                <input type="number" step="0.01" id="f_valeur" required placeholder="0.00" style="flex: 2;">
+                                <select id="f_devise" style="flex: 1;">
+                                    <option value="XOF">FCFA</option>
+                                    <option value="EUR">EUR (€)</option>
+                                    <option value="USD">USD ($)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="field-group">
+                            <label>Type d'emballage</label>
+                            <select id="f_emballage">
+                                <option value="CARTON">Carton(s)</option>
+                                <option value="PALETTE">Palette(s)</option>
+                                <option value="CONTAINER 20'">Container 20'</option>
+                                <option value="CONTAINER 40'">Container 40'</option>
+                                <option value="CAISSE BOIS">Caisse Bois</option>
+                                <option value="AUTRE">Autre</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-grid-4" style="margin-top: 12px;">
+                        <div class="field-group">
+                            <label>Nombre de colis</label>
+                            <input type="number" id="f_nb_colis" value="1" min="1">
+                        </div>
+                        <div class="field-group">
+                            <label>Dimensions (L x l x H en cm)</label>
+                            <div style="display: flex; gap: 4px;">
+                                <input type="number" id="f_longueur" placeholder="L">
+                                <input type="number" id="f_largeur" placeholder="l">
+                                <input type="number" id="f_hauteur" placeholder="H">
+                            </div>
+                        </div>
+                        <div class="field-group">
+                            <label>Poids Total (kg) *</label>
+                            <input type="number" step="0.1" id="f_poids" required placeholder="Ex: 150">
+                        </div>
+                        <div class="field-group">
+                            <label>Transitaire / Fournisseur sollicité</label>
+                            <input type="text" id="f_transitaire" placeholder="Ex: Bolloré, DHL, Maersk...">
+                        </div>
+                    </div>
+
+                    <!-- Bloc 4 -->
+                    <div class="form-section-title">4. Documents Joints</div>
+                    <div class="form-grid-2">
+                        <div class="sub-box" style="border-style: dashed;">
+                            <label style="font-size: 0.82rem; font-weight: 700;">
+                                Facture Commerciale <span id="badge_facture_req" style="display:none; color: var(--danger);">(OBLIGATOIRE - Douane Arrivée)</span>
+                            </label>
+                            <input type="file" id="f_facture" accept=".pdf,.jpg,.png,.xlsx,.docx">
+                            <small style="color: var(--text-muted);">Joindre la facture fournisseur/commerciale (PDF, Excel ou Image).</small>
+                        </div>
+                        <div class="sub-box" style="border-style: dashed;">
+                            <label style="font-size: 0.82rem; font-weight: 700;">Packing List (Liste de colisage)</label>
+                            <input type="file" id="f_packing" accept=".pdf,.jpg,.png,.xlsx,.docx">
+                            <small style="color: var(--text-muted);">Détail des poids et dimensions par colis.</small>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; padding-top: 15px; border-top: 1px solid var(--border);">
+                        <button type="button" class="btn-secondary" onclick="switchTab('cotations-page')">Annuler</button>
+                        <button type="submit" class="btn-primary">
+                            <i class="fa-solid fa-paper-plane"></i> Enregistrer la Demande de Cotation
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ========================================================== -->
+        <!-- VUE 4 : FICHE DÉTAIL, ÉDITION OFFRE (ME47) & EXPORT PDF    -->
+        <!-- ========================================================== -->
+        <div id="detail-cot-page" class="page-view">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+                <button class="btn-secondary" onclick="switchTab('cotations-page')">
+                    <i class="fa-solid fa-arrow-left"></i> Retour à la liste des cotations
+                </button>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn-pdf" onclick="downloadPDF()">
+                        <i class="fa-solid fa-file-pdf"></i> Télécharger la Cotation en PDF
+                    </button>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Colonne Gauche : Éditeur de l'Offre Logistique (ME47) -->
+                <div class="card col-5">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-calculator" style="color: var(--primary-accent);"></i> Édition de l'Offre (ME47)</h2>
+                    </div>
+
+                    <div class="form-grid-2" style="margin-bottom: 12px;">
+                        <div class="field-group">
+                            <label>Statut du dossier</label>
+                            <select id="edit_statut" onchange="updateDetailFields()">
+                                <option value="EN ATTENTE COTATION">En attente cotation</option>
+                                <option value="OFFRE SOUMISE">Offre soumise (Devis prêt)</option>
+                                <option value="INFOS COMPLÉMENTAIRES">Infos complémentaires</option>
+                                <option value="VALIDÉ">Validé / En suivi</option>
+                                <option value="REJETÉ">Rejeté</option>
+                            </select>
+                        </div>
+                        <div class="field-group">
+                            <label>Devise de cotation</label>
+                            <select id="edit_devise_offre" onchange="updateDetailFields()">
+                                <option value="XOF">FCFA (XOF)</option>
+                                <option value="EUR">EUR (€)</option>
+                                <option value="USD">USD ($)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2" style="margin-bottom: 12px;">
+                        <div class="field-group">
+                            <label>Transitaire / Prestataire</label>
+                            <input type="text" id="edit_transitaire" oninput="updateDetailFields()" placeholder="Nom du prestataire">
+                        </div>
+                        <div class="field-group">
+                            <label>Transit Time estimé</label>
+                            <input type="text" id="edit_transit" oninput="updateDetailFields()" placeholder="Ex: 25 jours / 72h">
+                        </div>
+                    </div>
+
+                    <div class="field-group" style="margin-bottom: 14px;">
+                        <label>Validité de l'offre</label>
+                        <input type="date" id="edit_validite" onchange="updateDetailFields()">
+                    </div>
+
+                    <!-- Ajout de lignes tarifaires -->
+                    <div class="sub-box" style="margin-bottom: 14px;">
+                        <strong style="font-size: 0.82rem;">➕ Ajouter une ligne tarifaire au devis :</strong>
+                        <input type="text" id="new_line_desc" placeholder="Ex: Fret Maritime, THC, Dédouanement, Livraison...">
+                        <div style="display: flex; gap: 6px;">
+                            <input type="number" id="new_line_qty" value="1" min="1" placeholder="Qté" style="width: 75px;">
+                            <input type="number" id="new_line_pu" placeholder="Prix unitaire" style="flex: 1;">
+                            <button type="button" class="btn-primary" onclick="addOfferLine()">Ajouter</button>
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label>Conditions & Notes sur l'offre (Surcharges, franchises...)</label>
+                        <textarea id="edit_notes_offre" rows="3" oninput="updateDetailFields()" placeholder="Ex: Franchise 14 jours à Dakar. Hors droits et taxes douanières..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Colonne Droite : Aperçu Document Officiel prêt pour PDF -->
+                <div class="card col-7" style="background: #cbd5e1; padding: 18px;">
+                    <div id="pdf-template">
+                        <div class="pdf-banner">
+                            <div>
+                                <div style="font-size: 1.3rem; font-weight: 800; letter-spacing: 0.02em;">LogiQuote <span style="color: #93c5fd; font-weight: 400;">MM</span></div>
+                                <div style="font-size: 0.78rem; color: #cbd5e1;">OFFRE DE COTATION LOGISTIQUE & TRANSPORT</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-size: 1.05rem; font-weight: 700;" id="pdf-rfq-id">RFQ-2026-001</div>
+                                <div style="font-size: 0.75rem; color: #cbd5e1;" id="pdf-date">Date : 03/12/2026</div>
+                            </div>
+                        </div>
+
+                        <div class="pdf-grid-info">
+                            <div class="pdf-box">
+                                <h4>Acteurs & Dossier</h4>
+                                <p><strong>Client Final :</strong> <span id="pdf-client">-</span></p>
+                                <p><strong>Demandeur B2B :</strong> <span id="pdf-demandeur">-</span></p>
+                                <p><strong>Prestataire :</strong> <span id="pdf-transitaire">-</span></p>
+                                <p><strong>Validité offre :</strong> <span id="pdf-validite">-</span></p>
+                            </div>
+                            <div class="pdf-box">
+                                <h4>Prestation & Transport</h4>
+                                <p><strong>Nature :</strong> <span id="pdf-nature">-</span></p>
+                                <p><strong>Mode / Type :</strong> <span id="pdf-mode">-</span></p>
+                                <p><strong>Transit Time :</strong> <span id="pdf-transit">-</span></p>
+                                <p><strong>Valeur March. :</strong> <span id="pdf-valeur">-</span></p>
+                            </div>
+                        </div>
+
+                        <div class="pdf-grid-info">
+                            <div class="pdf-box">
+                                <h4>Origine (<span id="pdf-ville-dep"></span>)</h4>
+                                <p id="pdf-adr-dep" style="white-space: pre-line; font-size: 0.8rem;">-</p>
+                            </div>
+                            <div class="pdf-box">
+                                <h4>Destination (<span id="pdf-ville-arr"></span>)</h4>
+                                <p id="pdf-adr-arr" style="white-space: pre-line; font-size: 0.8rem;">-</p>
+                            </div>
+                        </div>
+
+                        <div class="pdf-box" style="margin-bottom: 16px; font-size: 0.82rem;">
+                            <p><strong>Marchandise & Colisage :</strong> <span id="pdf-marchandise">-</span> — <span id="pdf-colisage">-</span></p>
+                            <p style="margin-top: 4px;"><strong>Services inclus :</strong> <span id="pdf-services">-</span></p>
+                        </div>
+
+                        <!-- Tableau des prix -->
+                        <table class="pdf-table" style="width: 100%; border-collapse: collapse; margin-bottom: 14px;">
+                            <thead>
+                                <tr>
+                                    <th>Désignation de la prestation</th>
+                                    <th style="width: 60px; text-align: center;">Qté</th>
+                                    <th style="width: 120px; text-align: right;">P.U. (<span class="pdf-curr">XOF</span>)</th>
+                                    <th style="width: 130px; text-align: right;">Total (<span class="pdf-curr">XOF</span>)</th>
+                                    <th data-html2canvas-ignore="true" style="width: 40px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="pdf-lines-body"></tbody>
+                        </table>
+
+                        <div style="background: #eff6ff; border: 1px solid #bfdbfe; padding: 12px 16px; border-radius: 6px; text-align: right; font-size: 1.1rem; font-weight: 800; color: #1e3a8a;">
+                            MONTANT TOTAL DE L'OFFRE : <span id="pdf-grand-total">0</span> <span class="pdf-curr">XOF</span>
+                        </div>
+
+                        <div style="margin-top: 16px; font-size: 0.8rem; color: #475569; border-top: 1px dashed #cbd5e1; padding-top: 10px;">
+                            <strong>Conditions & Remarques :</strong>
+                            <p id="pdf-notes" style="white-space: pre-wrap; margin-top: 4px;">-</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================== -->
+        <!-- VUE 5 : TÂCHES & AGENDA PLEIN ÉCRAN                        -->
+        <!-- ========================================================== -->
         <div id="tasks-page" class="page-view">
             <div class="dashboard-grid">
-                <div class="card col-7" style="grid-column: span 7;">
+                <div class="card col-7">
                     <div class="card-header">
-                        <h2>✅ Planificateur de Tâches</h2>
+                        <h2><i class="fa-solid fa-list-check" style="color: var(--success);"></i> Planificateur de Tâches</h2>
                         <button class="btn-secondary" style="color: var(--danger); border-color: var(--danger);" onclick="triggerEndOfDayCheck(true)">Tester alerte fin de journée</button>
                     </div>
                     <div class="form-row">
                         <input type="text" id="fullTaskInput" class="flex-1" placeholder="Description précise de la tâche..." onkeypress="if(event.key==='Enter') addTask('full')">
-                        <input type="date" id="fullTaskDate">
-                        <button class="btn-primary" onclick="addTask('full')">Ajouter la tâche</button>
+                        <input type="date" id="fullTaskDate" style="width: 155px;">
+                        <button class="btn-primary" onclick="addTask('full')">Ajouter</button>
                     </div>
                     <ul class="item-list" id="fullTasksList"></ul>
                 </div>
 
-                <div class="card col-5" style="grid-column: span 5;">
+                <div class="card col-5">
                     <div class="card-header">
-                        <h2>📅 Agenda Détaillé du Jour</h2>
+                        <h2><i class="fa-regular fa-calendar" style="color: var(--primary-accent);"></i> Agenda Détaillé du Jour</h2>
                     </div>
                     <div class="form-row">
-                        <input type="time" id="fullAgendaTime">
-                        <input type="text" id="fullAgendaTitle" class="flex-1" placeholder="Objet de la réunion ou du créneau..." onkeypress="if(event.key==='Enter') addAgenda('full')">
+                        <input type="time" id="fullAgendaTime" style="width: 125px;">
+                        <input type="text" id="fullAgendaTitle" class="flex-1" placeholder="Objet de la réunion..." onkeypress="if(event.key==='Enter') addAgenda('full')">
                         <button class="btn-primary" onclick="addAgenda('full')">Ajouter</button>
                     </div>
                     <ul class="item-list" id="fullAgendaList"></ul>
@@ -470,112 +976,9 @@
 
     </div>
 
-    <div class="modal-overlay" id="cotationModal">
-        <div class="modal">
-            <h3 id="cotModalTitle">📋 Nouvelle Demande de Cotation</h3>
-            <input type="hidden" id="editCotId">
-            
-            <div class="form-grid">
-                <div class="field-group">
-                    <label>Réf / Marchandise / Poids-Vol *</label>
-                    <input type="text" id="mCotRef" placeholder="Ex: 2x40HC Pièces détachées (42T)">
-                </div>
-                <div class="field-group">
-                    <label>Collègue demandeur</label>
-                    <input type="text" id="mCotDemandeur" placeholder="Ex: Sarah (Service Achats)">
-                </div>
-            </div>
-
-            <div class="form-grid">
-                <div class="field-group">
-                    <label>Mode de transport</label>
-                    <select id="mCotMode">
-                        <option value="Maritime FCL">🚢 Maritime FCL (Conteneur)</option>
-                        <option value="Maritime LCL">🚢 Maritime LCL (Groupage)</option>
-                        <option value="Aérien">✈️ Aérien</option>
-                        <option value="Routier">🚛 Routier</option>
-                        <option value="Express / Courrier">📦 Express / Courrier</option>
-                    </select>
-                </div>
-                <div class="field-group">
-                    <label>Incoterm</label>
-                    <select id="mCotIncoterm">
-                        <option value="EXW">EXW (Ex Works)</option>
-                        <option value="FCA">FCA (Free Carrier)</option>
-                        <option value="FOB">FOB (Free On Board)</option>
-                        <option value="CFR">CFR (Cost and Freight)</option>
-                        <option value="CIF">CIF (Cost, Insurance & Freight)</option>
-                        <option value="CPT">CPT</option>
-                        <option value="CIP">CIP</option>
-                        <option value="DAP">DAP (Delivered At Place)</option>
-                        <option value="DDP">DDP (Delivered Duty Paid)</option>
-                    </select>
-                </div>
-                <div class="field-group">
-                    <label>Transitaire / Prestataire</label>
-                    <input type="text" id="mCotFournisseur" placeholder="Ex: Bolloré, DHL, Maersk...">
-                </div>
-            </div>
-
-            <div class="form-grid">
-                <div class="field-group">
-                    <label>Origine (POL / Aéroport / Ville)</label>
-                    <input type="text" id="mCotOrigine" placeholder="Ex: Shanghai, Chine">
-                </div>
-                <div class="field-group">
-                    <label>Destination (POD / Entrepôt)</label>
-                    <input type="text" id="mCotDest" placeholder="Ex: Port de Dakar">
-                </div>
-            </div>
-
-            <div class="form-grid">
-                <div class="field-group">
-                    <label>Prix / Montant coté</label>
-                    <div style="display: flex; gap: 5px;">
-                        <input type="number" id="mCotPrix" placeholder="0.00" style="flex: 1;">
-                        <select id="mCotDevise" style="width: 90px;">
-                            <option value="FCFA">FCFA</option>
-                            <option value="EUR">EUR (€)</option>
-                            <option value="USD">USD ($)</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="field-group">
-                    <label>Transit Time estimé</label>
-                    <input type="text" id="mCotTransit" placeholder="Ex: 28 jours / 48h">
-                </div>
-                <div class="field-group">
-                    <label>Validité de l'offre</label>
-                    <input type="date" id="mCotValidite">
-                </div>
-            </div>
-
-            <div class="form-grid">
-                <div class="field-group">
-                    <label>Statut du dossier</label>
-                    <select id="mCotStatut">
-                        <option value="En attente">⏳ En attente prix</option>
-                        <option value="Relance">🔔 À relancer</option>
-                        <option value="Reçu">📩 Offre reçue</option>
-                        <option value="Validé">✅ Transmis / Validé</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="field-group">
-                <label>Détails tarifaires & Remarques (Surcharges, franchise surestaries, conditions...)</label>
-                <textarea id="mCotNotes" style="min-height: 75px;" placeholder="Ex: Fret de base 2400$ + BAF 150$. 14 jours de franchise à destination..."></textarea>
-            </div>
-
-            <div class="modal-actions">
-                <button class="btn-secondary" onclick="closeCotationModal()">Annuler</button>
-                <button class="btn-primary" onclick="saveCotation()">Enregistrer la cotation</button>
-            </div>
-        </div>
-    </div>
-
+    <!-- Modale Horaires -->
     <div class="modal-overlay" id="shiftModal">
-        <div class="modal modal-sm">
+        <div class="modal">
             <h3>🕒 Vos horaires aujourd'hui</h3>
             <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 15px;">Indiquez votre heure de fin de journée. Les tâches non terminées passeront en rouge à cette heure pour vous proposer un report.</p>
             <div class="field-group" style="margin-bottom: 12px;">
@@ -592,8 +995,9 @@
         </div>
     </div>
 
+    <!-- Modale Fin de journée -->
     <div class="modal-overlay" id="eodModal">
-        <div class="modal modal-sm">
+        <div class="modal">
             <h3 style="color: var(--danger);">⏰ Fin de journée atteinte</h3>
             <p style="font-size: 0.9rem; margin-bottom: 10px;">Certaines de vos tâches du jour n'ont pas été cochées et apparaissent désormais en rouge.</p>
             <p style="font-size: 0.9rem;"><strong>Souhaitez-vous reporter automatiquement ces tâches non accomplies à demain ?</strong></p>
@@ -607,21 +1011,17 @@
     <script>
         // --- GESTION DES THÈMES ---
         function changeTheme(themeName) {
-            if (themeName === 'pro') {
-                document.documentElement.removeAttribute('data-theme');
-            } else {
-                document.documentElement.setAttribute('data-theme', themeName);
-            }
+            if (themeName === 'pro') document.documentElement.removeAttribute('data-theme');
+            else document.documentElement.setAttribute('data-theme', themeName);
             localStorage.setItem('supply_cockpit_theme', themeName);
         }
-
         function loadSavedTheme() {
             const savedTheme = localStorage.getItem('supply_cockpit_theme') || 'pro';
             document.getElementById('themeSelector').value = savedTheme;
             changeTheme(savedTheme);
         }
 
-        // --- INITIALISATION (CONSERVE VOS DONNÉES EXISTANTES) ---
+        // --- INITIALISATION & MIGRATION DOUCE DES DONNÉES EXISTANTES ---
         const todayStr = new Date().toISOString().split('T')[0];
         document.getElementById('fullTaskDate').value = todayStr;
         document.getElementById('currentDateDisplay').textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
@@ -635,28 +1035,365 @@
             summary: ''
         };
 
+        // Normalisation automatique pour que les anciennes cotations déjà saisies s'affichent sans erreur
+        data.cotations = data.cotations.map((c, idx) => ({
+            id: c.id || Date.now() + idx,
+            rfqNumber: c.rfqNumber || `RFQ-2026-${String(data.cotations.length - idx).padStart(3, '0')}`,
+            dateCreation: c.dateCreation || todayStr.split('-').reverse().join('/'),
+            statut: mapOldStatus(c.statut),
+            demandeur: c.demandeur || '-',
+            client: c.client || c.demandeur || '-',
+            nature: c.nature || 'Fret + Dédouanement',
+            incoterm: c.incoterm || 'FOB',
+            services: c.services || ['Fret International'],
+            villeDepart: c.villeDepart || c.origine || '-',
+            adresseOrigine: c.adresseOrigine || '-',
+            villeArrivee: c.villeArrivee || c.dest || '-',
+            adresseDestination: c.adresseDestination || '-',
+            mode: c.mode || 'BATEAU',
+            groupage: c.groupage || 'HORS GROUPAGE',
+            marchandise: c.marchandise || c.ref || 'Marchandise',
+            valeur: c.valeur || '',
+            devise: c.devise || 'XOF',
+            emballage: c.emballage || 'CARTON',
+            nbColis: c.nbColis || 1,
+            dimensions: c.dimensions || '-',
+            poids: c.poids || '-',
+            transitaire: c.transitaire || c.fournisseur || '-',
+            transit: c.transit || '-',
+            validite: c.validite || '',
+            notes: c.notes || '',
+            prix: c.prix || 0,
+            lines: c.lines || (c.prix ? [{ desc: `Prestation ${c.mode || ''} - ${c.marchandise || c.ref || ''}`, qty: 1, pu: Number(c.prix) }] : [])
+        }));
+
+        function mapOldStatus(st) {
+            if (!st) return 'EN ATTENTE COTATION';
+            if (st === 'En attente') return 'EN ATTENTE COTATION';
+            if (st === 'Reçu') return 'OFFRE SOUMISE';
+            if (st === 'Validé') return 'VALIDÉ';
+            if (st === 'Relance') return 'INFOS COMPLÉMENTAIRES';
+            return st;
+        }
+
         function saveData() {
             localStorage.setItem('supply_cockpit_v2', JSON.stringify(data));
-            updateNavCounters();
+            updateNavAndKpis();
         }
 
-        function updateNavCounters() {
-            const activeCot = data.cotations.filter(c => c.statut !== 'Validé').length;
+        function updateNavAndKpis() {
+            const totalCot = data.cotations.length;
+            const pendingCot = data.cotations.filter(c => c.statut === 'EN ATTENTE COTATION' || c.statut === 'INFOS COMPLÉMENTAIRES').length;
+            const readyCot = data.cotations.filter(c => c.statut === 'OFFRE SOUMISE' || c.statut === 'VALIDÉ').length;
+            const activeCot = data.cotations.filter(c => c.statut !== 'VALIDÉ' && c.statut !== 'REJETÉ').length;
             const activeTasks = data.tasks.filter(t => !t.done).length;
+
             document.getElementById('navCotCount').textContent = activeCot;
             document.getElementById('navTaskCount').textContent = activeTasks;
+            
+            document.getElementById('kpiTotalCot').textContent = totalCot;
+            document.getElementById('kpiCotPending').textContent = pendingCot;
+            document.getElementById('kpiCotReady').textContent = readyCot;
+            document.getElementById('kpiTasksLeft').textContent = activeTasks;
         }
 
-        // --- NAVIGATION PAR ONGLETS ---
-        function switchTab(pageId, tabElement) {
+        // --- NAVIGATION ---
+        function switchTab(pageId) {
             document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
             document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
             
             document.getElementById(pageId).classList.add('active');
-            if (tabElement) tabElement.classList.add('active');
+            if (pageId === 'overview') document.getElementById('tab-overview').classList.add('active');
+            if (pageId === 'cotations-page') document.getElementById('tab-cotations').classList.add('active');
+            if (pageId === 'create-cot-page') document.getElementById('tab-create-cot').classList.add('active');
+            if (pageId === 'tasks-page') document.getElementById('tab-tasks').classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // --- GESTION DES HORAIRES ---
+        function openCreateCotationPage() {
+            document.getElementById('rfq-form').reset();
+            toggleIncoterm();
+            checkFactureObligatoire();
+            switchTab('create-cot-page');
+        }
+
+        // --- LOGIQUE FORMULAIRE LOGIQUOTE (ME41) ---
+        function toggleIncoterm() {
+            const nature = document.getElementById('f_nature').value;
+            const wrapper = document.getElementById('incoterm_wrapper');
+            wrapper.style.display = (nature === 'Dédouanement uniquement') ? 'none' : 'flex';
+        }
+
+        function checkFactureObligatoire() {
+            const isDouaneArr = document.getElementById('chk_douane_arrivee').checked;
+            const badge = document.getElementById('badge_facture_req');
+            const inputFacture = document.getElementById('f_facture');
+            badge.style.display = isDouaneArr ? 'inline' : 'none';
+            inputFacture.required = isDouaneArr;
+        }
+
+        function saveNewRFQ(e) {
+            e.preventDefault();
+            const services = Array.from(document.querySelectorAll('input[name="services"]:checked')).map(cb => cb.value);
+            const nature = document.getElementById('f_nature').value;
+            const incoterm = (nature === 'Dédouanement uniquement') ? 'N/A' : document.getElementById('f_incoterm').value;
+            
+            const l = document.getElementById('f_longueur').value;
+            const w = document.getElementById('f_largeur').value;
+            const h = document.getElementById('f_hauteur').value;
+            const dims = (l && w && h) ? `${l}x${w}x${h} cm` : 'Non précisé';
+
+            const fFacture = document.getElementById('f_facture').files[0];
+            const fPacking = document.getElementById('f_packing').files[0];
+
+            const nextNum = String(data.cotations.length + 1).padStart(3, '0');
+            const newRFQ = {
+                id: Date.now(),
+                rfqNumber: `RFQ-2026-${nextNum}`,
+                dateCreation: todayStr.split('-').reverse().join('/'),
+                statut: 'EN ATTENTE COTATION',
+                demandeur: document.getElementById('f_demandeur').value.trim(),
+                client: document.getElementById('f_client').value.trim(),
+                nature,
+                incoterm,
+                services,
+                villeDepart: document.getElementById('f_ville_depart').value.trim(),
+                adresseOrigine: document.getElementById('f_adresse_origine').value.trim(),
+                villeArrivee: document.getElementById('f_ville_arrivee').value.trim(),
+                adresseDestination: document.getElementById('f_adresse_destination').value.trim(),
+                mode: document.getElementById('f_mode').value,
+                groupage: document.getElementById('f_groupage').value,
+                marchandise: document.getElementById('f_marchandise').value.trim(),
+                valeur: document.getElementById('f_valeur').value,
+                devise: document.getElementById('f_devise').value,
+                emballage: document.getElementById('f_emballage').value,
+                nbColis: document.getElementById('f_nb_colis').value,
+                dimensions: dims,
+                poids: document.getElementById('f_poids').value,
+                transitaire: document.getElementById('f_transitaire').value.trim() || '-',
+                docFacture: fFacture ? fFacture.name : 'Non jointe',
+                docPacking: fPacking ? fPacking.name : 'Non jointe',
+                transit: '-',
+                validite: '',
+                notes: '',
+                prix: 0,
+                lines: []
+            };
+
+            data.cotations.unshift(newRFQ);
+            saveData();
+            renderAllCotations();
+            openDetailCotation(newRFQ.id);
+        }
+
+        // --- AFFICHAGE DES TABLEAUX DE COTATIONS ---
+        function getStatusBadge(statut) {
+            if (statut === 'EN ATTENTE COTATION') return `<span class="badge badge-attente">⏳ En attente</span>`;
+            if (statut === 'OFFRE SOUMISE') return `<span class="badge badge-offre">📄 Offre soumise</span>`;
+            if (statut === 'VALIDÉ') return `<span class="badge badge-valide">✅ Validé</span>`;
+            if (statut === 'REJETÉ') return `<span class="badge badge-rejete">❌ Rejeté</span>`;
+            return `<span class="badge badge-info">ℹ️ Infos compl.</span>`;
+        }
+
+        function renderAllCotations() {
+            // 1. Aperçu Vue d'ensemble
+            const ovBody = document.getElementById('overviewCotationsBody');
+            ovBody.innerHTML = '';
+            data.cotations.slice(0, 6).forEach(c => {
+                const total = c.lines && c.lines.length ? c.lines.reduce((s, l) => s + l.qty * l.pu, 0) : Number(c.prix || 0);
+                const priceTxt = total > 0 ? `<strong>${total.toLocaleString('fr-FR')} ${c.devise}</strong>` : '<span style="color:var(--text-muted); font-style:italic;">À coter</span>';
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${c.rfqNumber}</strong><br><small style="color:var(--text-muted);">${c.client}</small></td>
+                    <td>${c.demandeur}</td>
+                    <td><span style="font-weight:600;">${c.mode}</span> (${c.incoterm})<br><small style="color:var(--text-muted);">${c.villeDepart} ➔ ${c.villeArrivee}</small></td>
+                    <td style="color:var(--primary-accent);">${priceTxt}</td>
+                    <td>${getStatusBadge(c.statut)}</td>
+                    <td><button class="btn-secondary" onclick="openDetailCotation(${c.id})">Ouvrir / PDF</button></td>
+                `;
+                ovBody.appendChild(tr);
+            });
+
+            // 2. Tableau Complet (ME4M)
+            const fullBody = document.getElementById('fullCotationsBody');
+            fullBody.innerHTML = '';
+            const search = (document.getElementById('searchCotation')?.value || '').toLowerCase();
+            const filter = document.getElementById('filterStatut')?.value || 'ALL';
+
+            const filtered = data.cotations.filter(c => {
+                const matchSearch = (c.rfqNumber + ' ' + c.client + ' ' + c.demandeur + ' ' + c.villeDepart + ' ' + c.villeArrivee + ' ' + c.marchandise).toLowerCase().includes(search);
+                const matchStatut = (filter === 'ALL') || (c.statut === filter);
+                return matchSearch && matchStatut;
+            });
+
+            filtered.forEach(c => {
+                const total = c.lines && c.lines.length ? c.lines.reduce((s, l) => s + l.qty * l.pu, 0) : Number(c.prix || 0);
+                const priceTxt = total > 0 ? `<strong style="color:var(--primary-accent);">${total.toLocaleString('fr-FR')} ${c.devise}</strong>` : '<span style="color:var(--text-muted);">En attente</span>';
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${c.rfqNumber}</strong><br><small style="color:var(--text-muted);">${c.dateCreation}</small></td>
+                    <td>${getStatusBadge(c.statut)}</td>
+                    <td>${c.demandeur}</td>
+                    <td><strong>${c.client}</strong></td>
+                    <td>${c.nature}<br><small style="color:var(--primary-accent); font-weight:700;">Incoterm: ${c.incoterm}</small></td>
+                    <td>${c.villeDepart} ➔ ${c.villeArrivee}<br><small style="color:var(--text-muted);">${c.mode} (${c.groupage})</small></td>
+                    <td>${c.marchandise}<br><small style="color:var(--text-muted);">${c.nbColis} ${c.emballage} • ${c.poids} kg</small></td>
+                    <td>${priceTxt}</td>
+                    <td style="text-align: right; white-space: nowrap;">
+                        <button class="btn-primary" onclick="openDetailCotation(${c.id})">Éditer / PDF</button>
+                        <button class="btn-danger" onclick="deleteCotation(${c.id})">×</button>
+                    </td>
+                `;
+                fullBody.appendChild(tr);
+            });
+        }
+
+        function deleteCotation(id) {
+            if (!confirm("Supprimer définitivement cette demande de cotation ?")) return;
+            data.cotations = data.cotations.filter(c => c.id !== id);
+            saveData();
+            renderAllCotations();
+        }
+
+        // --- FICHE DÉTAIL (ME47) & GÉNÉRATION PDF ---
+        let activeCotId = null;
+
+        function openDetailCotation(id) {
+            activeCotId = id;
+            const c = data.cotations.find(item => item.id === id);
+            if (!c) return;
+
+            document.getElementById('edit_statut').value = c.statut;
+            document.getElementById('edit_devise_offre').value = c.devise || 'XOF';
+            document.getElementById('edit_transitaire').value = c.transitaire || '';
+            document.getElementById('edit_transit').value = c.transit || '';
+            document.getElementById('edit_validite').value = c.validite || '';
+            document.getElementById('edit_notes_offre').value = c.notes || '';
+
+            refreshPdfPreview();
+            switchTab('detail-cot-page');
+        }
+
+        function updateDetailFields() {
+            const c = data.cotations.find(item => item.id === activeCotId);
+            if (!c) return;
+
+            c.statut = document.getElementById('edit_statut').value;
+            c.devise = document.getElementById('edit_devise_offre').value;
+            c.transitaire = document.getElementById('edit_transitaire').value;
+            c.transit = document.getElementById('edit_transit').value;
+            c.validite = document.getElementById('edit_validite').value;
+            c.notes = document.getElementById('edit_notes_offre').value;
+
+            saveData();
+            renderAllCotations();
+            refreshPdfPreview();
+        }
+
+        function addOfferLine() {
+            const c = data.cotations.find(item => item.id === activeCotId);
+            if (!c) return;
+
+            const desc = document.getElementById('new_line_desc').value.trim();
+            const qty = Number(document.getElementById('new_line_qty').value) || 1;
+            const pu = Number(document.getElementById('new_line_pu').value) || 0;
+
+            if (!desc) return alert("Veuillez saisir la désignation de la prestation.");
+
+            if (!c.lines) c.lines = [];
+            c.lines.push({ desc, qty, pu });
+            c.prix = c.lines.reduce((s, l) => s + l.qty * l.pu, 0);
+            if (c.statut === 'EN ATTENTE COTATION') {
+                c.statut = 'OFFRE SOUMISE';
+                document.getElementById('edit_statut').value = 'OFFRE SOUMISE';
+            }
+
+            saveData();
+            renderAllCotations();
+            refreshPdfPreview();
+
+            document.getElementById('new_line_desc').value = '';
+            document.getElementById('new_line_pu').value = '';
+        }
+
+        function removeOfferLine(idx) {
+            const c = data.cotations.find(item => item.id === activeCotId);
+            if (!c) return;
+            c.lines.splice(idx, 1);
+            c.prix = c.lines.reduce((s, l) => s + l.qty * l.pu, 0);
+            saveData();
+            renderAllCotations();
+            refreshPdfPreview();
+        }
+
+        function refreshPdfPreview() {
+            const c = data.cotations.find(item => item.id === activeCotId);
+            if (!c) return;
+
+            document.getElementById('pdf-rfq-id').textContent = c.rfqNumber;
+            document.getElementById('pdf-date').textContent = `Créé le ${c.dateCreation}`;
+            document.getElementById('pdf-client').textContent = c.client;
+            document.getElementById('pdf-demandeur').textContent = c.demandeur;
+            document.getElementById('pdf-transitaire').textContent = c.transitaire || '-';
+            document.getElementById('pdf-validite').textContent = c.validite ? c.validite.split('-').reverse().join('/') : '15 jours';
+            
+            document.getElementById('pdf-nature').textContent = `${c.nature} (${c.incoterm})`;
+            document.getElementById('pdf-mode').textContent = `${c.mode} - ${c.groupage}`;
+            document.getElementById('pdf-transit').textContent = c.transit || '-';
+            document.getElementById('pdf-valeur').textContent = c.valeur ? `${Number(c.valeur).toLocaleString('fr-FR')} ${c.devise}` : '-';
+
+            document.getElementById('pdf-ville-dep').textContent = c.villeDepart;
+            document.getElementById('pdf-adr-dep').textContent = c.adresseOrigine;
+            document.getElementById('pdf-ville-arr').textContent = c.villeArrivee;
+            document.getElementById('pdf-adr-arr').textContent = c.adresseDestination;
+
+            document.getElementById('pdf-marchandise').textContent = c.marchandise;
+            document.getElementById('pdf-colisage').textContent = `${c.nbColis} ${c.emballage} | Dim: ${c.dimensions} | Poids: ${c.poids} kg`;
+            document.getElementById('pdf-services').textContent = (c.services && c.services.length) ? c.services.join(', ') : 'Standard';
+            document.getElementById('pdf-notes').textContent = c.notes || 'Aucune condition particulière mentionnée.';
+            document.querySelectorAll('.pdf-curr').forEach(el => el.textContent = c.devise);
+
+            const tbody = document.getElementById('pdf-lines-body');
+            tbody.innerHTML = '';
+            let grandTotal = 0;
+
+            if (!c.lines || c.lines.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#64748b; font-style:italic;">Aucune ligne tarifaire ajoutée pour le moment. Utilisez le panneau de gauche pour chiffrer l'offre.</td></tr>`;
+            } else {
+                c.lines.forEach((l, idx) => {
+                    const rowTot = l.qty * l.pu;
+                    grandTotal += rowTot;
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${l.desc}</td>
+                        <td style="text-align: center;">${l.qty}</td>
+                        <td style="text-align: right;">${l.pu.toLocaleString('fr-FR')}</td>
+                        <td style="text-align: right; font-weight: 700;">${rowTot.toLocaleString('fr-FR')}</td>
+                        <td data-html2canvas-ignore="true" style="text-align: center;">
+                            <button class="btn-danger" onclick="removeOfferLine(${idx})">×</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+            document.getElementById('pdf-grand-total').textContent = grandTotal.toLocaleString('fr-FR');
+        }
+
+        function downloadPDF() {
+            const c = data.cotations.find(item => item.id === activeCotId);
+            if (!c) return;
+            const element = document.getElementById('pdf-template');
+            const opt = {
+                margin: 10,
+                filename: `${c.rfqNumber}_${c.client.replace(/\s+/g, '_')}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(element).save();
+        }
+
+        // --- HORAIRES & ALERTE FIN DE JOURNÉE ---
         function checkShiftOnLoad() {
             if (data.shift.date !== todayStr) {
                 document.getElementById('startTimeInput').value = data.shift.start || '08:30';
@@ -666,25 +1403,21 @@
                 updateShiftDisplay();
             }
         }
-
         function openShiftModal() { document.getElementById('shiftModal').style.display = 'flex'; }
         function saveShift() {
             const start = document.getElementById('startTimeInput').value;
             const end = document.getElementById('endTimeInput').value;
             if (!start || !end) return alert("Veuillez renseigner les deux horaires.");
-
             data.shift = { date: todayStr, start, end, eodPrompted: false };
             saveData();
             updateShiftDisplay();
             document.getElementById('shiftModal').style.display = 'none';
             renderAllTasks();
         }
-
         function updateShiftDisplay() {
             document.getElementById('shiftDisplay').textContent = `Horaires : ${data.shift.start} - ${data.shift.end}`;
         }
 
-        // --- FIN DE JOURNÉE ---
         function isEndOfDayReached() {
             if (!data.shift.end) return false;
             const now = new Date();
@@ -703,216 +1436,44 @@
             if (manualTest || (isEndOfDayReached() && !data.shift.eodPrompted)) {
                 renderAllTasks(manualTest);
                 document.getElementById('eodModal').style.display = 'flex';
-                if (!manualTest) {
-                    data.shift.eodPrompted = true;
-                    saveData();
-                }
+                if (!manualTest) { data.shift.eodPrompted = true; saveData(); }
             }
         }
-
         function closeEodModal() { document.getElementById('eodModal').style.display = 'none'; }
         function postponeTasksToTomorrow() {
             const tomorrow = new Date();
             tomorrow.setDate(tomorrow.getDate() + 1);
             const tomorrowStr = tomorrow.toISOString().split('T')[0];
-
-            data.tasks.forEach(task => {
-                if (!task.done && task.date <= todayStr) task.date = tomorrowStr;
-            });
+            data.tasks.forEach(task => { if (!task.done && task.date <= todayStr) task.date = tomorrowStr; });
             saveData();
             renderAllTasks();
             closeEodModal();
         }
 
-        // --- MODULE COTATIONS ---
-        function openCotationModal(id = null) {
-            document.getElementById('cotationModal').style.display = 'flex';
-            if (id) {
-                const c = data.cotations.find(item => item.id === id);
-                document.getElementById('cotModalTitle').textContent = "✏️ Modifier / Détails de la Cotation";
-                document.getElementById('editCotId').value = c.id;
-                document.getElementById('mCotRef').value = c.ref;
-                document.getElementById('mCotDemandeur').value = c.demandeur;
-                document.getElementById('mCotMode').value = c.mode;
-                document.getElementById('mCotIncoterm').value = c.incoterm;
-                document.getElementById('mCotFournisseur').value = c.fournisseur;
-                document.getElementById('mCotOrigine').value = c.origine;
-                document.getElementById('mCotDest').value = c.dest;
-                document.getElementById('mCotPrix').value = c.prix;
-                document.getElementById('mCotDevise').value = c.devise;
-                document.getElementById('mCotTransit').value = c.transit;
-                document.getElementById('mCotValidite').value = c.validite;
-                document.getElementById('mCotStatut').value = c.statut;
-                document.getElementById('mCotNotes').value = c.notes || '';
-            } else {
-                document.getElementById('cotModalTitle').textContent = "📋 Nouvelle Demande de Cotation";
-                document.getElementById('editCotId').value = '';
-                document.getElementById('mCotRef').value = '';
-                document.getElementById('mCotDemandeur').value = '';
-                document.getElementById('mCotMode').value = 'Maritime FCL';
-                document.getElementById('mCotIncoterm').value = 'FOB';
-                document.getElementById('mCotFournisseur').value = '';
-                document.getElementById('mCotOrigine').value = '';
-                document.getElementById('mCotDest').value = '';
-                document.getElementById('mCotPrix').value = '';
-                document.getElementById('mCotDevise').value = 'FCFA';
-                document.getElementById('mCotTransit').value = '';
-                document.getElementById('mCotValidite').value = '';
-                document.getElementById('mCotStatut').value = 'En attente';
-                document.getElementById('mCotNotes').value = '';
-            }
-        }
-
-        function closeCotationModal() { document.getElementById('cotationModal').style.display = 'none'; }
-
-        function saveCotation() {
-            const ref = document.getElementById('mCotRef').value.trim();
-            if (!ref) return alert("Veuillez renseigner la référence ou la marchandise.");
-
-            const editId = document.getElementById('editCotId').value;
-            const cotObj = {
-                id: editId ? Number(editId) : Date.now(),
-                dateCreation: editId ? data.cotations.find(c => c.id == editId).dateCreation : todayStr.split('-').reverse().join('/'),
-                ref,
-                demandeur: document.getElementById('mCotDemandeur').value.trim() || '-',
-                mode: document.getElementById('mCotMode').value,
-                incoterm: document.getElementById('mCotIncoterm').value,
-                fournisseur: document.getElementById('mCotFournisseur').value.trim() || '-',
-                origine: document.getElementById('mCotOrigine').value.trim() || '-',
-                dest: document.getElementById('mCotDest').value.trim() || '-',
-                prix: document.getElementById('mCotPrix').value,
-                devise: document.getElementById('mCotDevise').value,
-                transit: document.getElementById('mCotTransit').value.trim() || '-',
-                validite: document.getElementById('mCotValidite').value,
-                statut: document.getElementById('mCotStatut').value,
-                notes: document.getElementById('mCotNotes').value.trim()
-            };
-
-            if (editId) {
-                const index = data.cotations.findIndex(c => c.id == editId);
-                data.cotations[index] = cotObj;
-            } else {
-                data.cotations.unshift(cotObj);
-            }
-
-            saveData();
-            renderAllCotations();
-            closeCotationModal();
-        }
-
-        function quickUpdateCotStatus(id, newStatus) {
-            const c = data.cotations.find(item => item.id === id);
-            if (c) {
-                c.statut = newStatus;
-                saveData();
-                renderAllCotations();
-            }
-        }
-
-        function deleteCotation(id) {
-            if (!confirm("Supprimer cette demande de cotation ?")) return;
-            data.cotations = data.cotations.filter(c => c.id !== id);
-            saveData();
-            renderAllCotations();
-        }
-
-        function formatPrice(prix, devise) {
-            if (!prix) return '<span style="color:var(--text-muted); font-style:italic;">En attente</span>';
-            return `<span class="price-tag">${Number(prix).toLocaleString('fr-FR')} ${devise}</span>`;
-        }
-
-        function renderAllCotations() {
-            const ovBody = document.getElementById('overviewCotationsBody');
-            ovBody.innerHTML = '';
-            data.cotations.slice(0, 6).forEach(c => {
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td><strong>${c.ref}</strong><br><small style="color:var(--text-muted);">Dem: ${c.demandeur}</small></td>
-                    <td><span class="badge badge-mode">${c.mode}</span> <span class="badge badge-incoterm">${c.incoterm}</span></td>
-                    <td>${c.fournisseur}</td>
-                    <td>${formatPrice(c.prix, c.devise)}</td>
-                    <td>
-                        <select onchange="quickUpdateCotStatus(${c.id}, this.value)" style="padding:3px; font-size:0.8rem;">
-                            <option value="En attente" ${c.statut === 'En attente' ? 'selected' : ''}>⏳ En attente</option>
-                            <option value="Relance" ${c.statut === 'Relance' ? 'selected' : ''}>🔔 À relancer</option>
-                            <option value="Reçu" ${c.statut === 'Reçu' ? 'selected' : ''}>📩 Offre reçue</option>
-                            <option value="Validé" ${c.statut === 'Validé' ? 'selected' : ''}>✅ Validé</option>
-                        </select>
-                    </td>
-                    <td><button class="btn-secondary" onclick="openCotationModal(${c.id})">Détails</button></td>
-                `;
-                ovBody.appendChild(tr);
-            });
-
-            const fullBody = document.getElementById('fullCotationsBody');
-            fullBody.innerHTML = '';
-            const search = (document.getElementById('searchCotation')?.value || '').toLowerCase();
-            const statusFilter = document.getElementById('filterStatut')?.value || 'ALL';
-
-            const filtered = data.cotations.filter(c => {
-                const matchesSearch = c.ref.toLowerCase().includes(search) || c.fournisseur.toLowerCase().includes(search) || c.demandeur.toLowerCase().includes(search) || c.origine.toLowerCase().includes(search);
-                const matchesStatus = statusFilter === 'ALL' || c.statut === statusFilter;
-                return matchesSearch && matchesStatus;
-            });
-
-            filtered.forEach(c => {
-                const valDate = c.validite ? `<br><small style="color:var(--text-muted);">Valide jusqu'au ${c.validite.split('-').reverse().join('/')}</small>` : '';
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td>${c.dateCreation}</td>
-                    <td><strong>${c.ref}</strong>${c.notes ? '<br><small style="color:var(--primary-accent);">📝 Note incluse</small>' : ''}</td>
-                    <td>${c.demandeur}</td>
-                    <td><span class="badge badge-mode">${c.mode}</span> <span class="badge badge-incoterm">${c.incoterm}</span></td>
-                    <td>${c.origine} → ${c.dest}</td>
-                    <td><strong>${c.fournisseur}</strong></td>
-                    <td>${formatPrice(c.prix, c.devise)}${valDate}</td>
-                    <td>${c.transit}</td>
-                    <td>
-                        <select onchange="quickUpdateCotStatus(${c.id}, this.value)" style="padding:4px; font-size:0.82rem;">
-                            <option value="En attente" ${c.statut === 'En attente' ? 'selected' : ''}>⏳ En attente prix</option>
-                            <option value="Relance" ${c.statut === 'Relance' ? 'selected' : ''}>🔔 À relancer</option>
-                            <option value="Reçu" ${c.statut === 'Reçu' ? 'selected' : ''}>📩 Offre reçue</option>
-                            <option value="Validé" ${c.statut === 'Validé' ? 'selected' : ''}>✅ Transmis / Validé</option>
-                        </select>
-                    </td>
-                    <td style="white-space: nowrap;">
-                        <button class="btn-secondary" onclick="openCotationModal(${c.id})">Éditer / Voir</button>
-                        <button class="btn-danger" onclick="deleteCotation(${c.id})">×</button>
-                    </td>
-                `;
-                fullBody.appendChild(tr);
-            });
-        }
-
-        // --- MODULE TÂCHES ---
+        // --- TÂCHES, AGENDA, NOTES & BILAN ---
         function addTask(source) {
             const input = document.getElementById(source === 'quick' ? 'quickTaskInput' : 'fullTaskInput');
             const dateInput = document.getElementById('fullTaskDate');
             const text = input.value.trim();
             if (!text) return;
-
             const date = (source === 'full' && dateInput.value) ? dateInput.value : todayStr;
             data.tasks.push({ id: Date.now(), text, date, done: false });
             saveData();
             renderAllTasks();
             input.value = '';
         }
-
         function toggleTask(id) {
             const t = data.tasks.find(item => item.id === id);
             if (t) { t.done = !t.done; saveData(); renderAllTasks(); }
         }
-
         function deleteTask(id) {
             data.tasks = data.tasks.filter(t => t.id !== id);
             saveData();
             renderAllTasks();
         }
-
         function renderAllTasks(forceOverdue = false) {
             const eodPassed = forceOverdue || isEndOfDayReached();
             const sorted = [...data.tasks].sort((a, b) => a.done - b.done || a.date.localeCompare(b.date));
-
             ['overviewTasksList', 'fullTasksList'].forEach(listId => {
                 const ul = document.getElementById(listId);
                 ul.innerHTML = '';
@@ -921,7 +1482,6 @@
                     const li = document.createElement('li');
                     li.className = `list-item ${t.done ? 'completed' : ''} ${isOverdue ? 'overdue' : ''}`;
                     const dateLabel = t.date === todayStr ? "Aujourd'hui" : t.date.split('-').reverse().join('/');
-                    
                     li.innerHTML = `
                         <div class="task-left">
                             <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${t.id})">
@@ -937,25 +1497,21 @@
             });
         }
 
-        // --- MODULE AGENDA ---
         function addAgenda(source) {
             const timeEl = document.getElementById(source === 'quick' ? 'quickAgendaTime' : 'fullAgendaTime');
             const titleEl = document.getElementById(source === 'quick' ? 'quickAgendaTitle' : 'fullAgendaTitle');
             if (!timeEl.value || !titleEl.value.trim()) return alert("Renseignez l'heure et l'objet.");
-
             data.agenda.push({ id: Date.now(), time: timeEl.value, title: titleEl.value.trim() });
             data.agenda.sort((a, b) => a.time.localeCompare(b.time));
             saveData();
             renderAllAgenda();
             titleEl.value = '';
         }
-
         function deleteAgenda(id) {
             data.agenda = data.agenda.filter(a => a.id !== id);
             saveData();
             renderAllAgenda();
         }
-
         function renderAllAgenda() {
             ['overviewAgendaList', 'fullAgendaList'].forEach(listId => {
                 const ul = document.getElementById(listId);
@@ -963,16 +1519,12 @@
                 data.agenda.forEach(a => {
                     const li = document.createElement('li');
                     li.className = 'list-item';
-                    li.innerHTML = `
-                        <div><strong>${a.time}</strong> — ${a.title}</div>
-                        <button class="btn-danger" onclick="deleteAgenda(${a.id})">×</button>
-                    `;
+                    li.innerHTML = `<div><strong>${a.time}</strong> — ${a.title}</div><button class="btn-danger" onclick="deleteAgenda(${a.id})">×</button>`;
                     ul.appendChild(li);
                 });
             });
         }
 
-        // --- NOTES & BILAN ---
         function saveTextData() {
             data.notes = document.getElementById('quickNotes').value;
             data.summary = document.getElementById('dailySummary').value;
@@ -985,15 +1537,15 @@
             }, 1500);
         }
 
-        // --- LANCEMENT ---
+        // --- DÉMARRAGE ---
         loadSavedTheme();
         document.getElementById('quickNotes').value = data.notes || '';
         document.getElementById('dailySummary').value = data.summary || '';
+        saveData(); // Sauvegarde la structure normalisée sans rien perdre
         checkShiftOnLoad();
         renderAllCotations();
         renderAllTasks();
         renderAllAgenda();
-        updateNavCounters();
 
         setInterval(() => {
             renderAllTasks();
